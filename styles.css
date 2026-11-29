@@ -622,3 +622,19 @@ textarea.form-line { resize: vertical; min-height: 100px; line-height: 1.6; }
 @media (prefers-reduced-motion: reduce) {
     .bk-book { animation: none; }
 }
+
+/* Reseñas del prólogo */
+.bk-reviews { border-top: 1px solid var(--line); }
+.bk-rev-score { display: flex; align-items: baseline; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 3.5rem; }
+.bk-rev-num { font-family: var(--font-header); font-size: clamp(3.6rem, 7vw, 5.2rem); line-height: 1; color: var(--bk-accent); }
+.bk-rev-label { font-family: var(--font-header); font-weight: 400; font-style: italic; font-size: clamp(1.2rem, 2vw, 1.5rem); line-height: 1.35; margin: 0; }
+.bk-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bk-rev-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; }
+.bk-rev { margin: 0; padding-top: 1.5rem; border-top: 1px solid var(--bk-accent); display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
+.bk-rev blockquote { margin: 0; font-family: var(--font-header); font-style: italic; font-size: 1.15rem; line-height: 1.55; }
+.bk-rev figcaption { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
+.bk-rev figcaption span { display: block; font-weight: 400; letter-spacing: 0.04em; text-transform: none; color: var(--bk-accent); font-size: 0.88rem; margin-top: 0.35rem; }
+@media (max-width: 768px) {
+    .bk-rev-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .bk-rev-score { margin-bottom: 2.5rem; }
+}
