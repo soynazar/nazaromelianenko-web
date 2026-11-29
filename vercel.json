@@ -1,0 +1,19 @@
+{
+  "redirects": [
+    {
+      "source": "/links.html",
+      "destination": "/links",
+      "permanent": true
+    },
+    {
+      "source": "/ru/links.html",
+      "destination": "/links",
+      "permanent": true
+    },
+    {
+      "source": "/ru/links_libro.html",
+      "destination": "/links",
+      "permanent": true
+    }
+  ]
+}
