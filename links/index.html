@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Nazar Omelianenko – Ссылки</title>
+  <link rel="canonical" href="https://www.nazaromelianenko.com/links" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+  
+  <!-- FAVICON -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="/images/favicon/apple-touch-icon.png">
+  <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+  <style>
+    /* Libro: el mismo objeto 3D que en /book.html (ángulo, animación y color), a escala y a la derecha del bloque.
+       El libro es más alto que el bloque y sobresale por arriba y por abajo. */
+    .lk-book{position:relative;overflow:visible}
+    @media (max-width:480px){.lk-book{padding-right:10.2rem!important;min-height:11.5rem!important}}
+    .lk-stage{position:absolute;right:1.5rem;top:-2rem;width:150px;perspective:900px;pointer-events:none;
+      opacity:0;animation:lkFade 1.4s var(--ease-editorial) .35s forwards}
+    @keyframes lkFade{to{opacity:1}}
+    .lk-stage .bk-book{--t:14px;width:100%!important}
+    .lk-stage .bk-book-back{box-shadow:0 18px 34px -10px rgba(40,28,18,.42),0 6px 14px -6px rgba(40,28,18,.28)}
+    @media (max-width:480px){.lk-stage{width:128px;right:1.1rem;top:-1.8rem}.lk-stage .bk-book{--t:12px}}
+  </style>
+</head>
+
+<body style="padding-top: 4rem; padding-bottom: 6rem; background-color: var(--color-arena);">
+
+  <main class="container" style="max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; padding-bottom: 6rem;">
+    
+    <!-- LOGO Y SUBTÍTULO (Con más presencia y peso visual) -->
+    <a href="/ru/index.html" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; margin-bottom: 3.5rem;">
+        <img src="/images/logo.png" alt="Nazar Omelianenko" style="height: 70px; width: auto; object-fit: contain; margin-bottom: 1rem;">
+        <span style="font-family: var(--font-header); font-weight: 600; font-size: 1.6rem; color: var(--color-charcoal); letter-spacing: -0.02em;">
+            Nazar Omelianenko
+        </span>
+        <!-- ACENTO TIPOGRÁFICO: Más oscuro, con más peso y presencia -->
+        <span style="font-size: 1rem; color: var(--color-charcoal); margin-top: 0.6rem; font-weight: 500; letter-spacing: -0.01em;">
+            Испанский язык с академическим подходом
+        </span>
+    </a>
+
+    <!-- SISTEMA DE BLOQUES CON TENSIÓN VISUAL Y BORDES SUIZOS -->
+    <div style="width: 100%; display: flex; flex-direction: column;">
+
+        <!-- 0. LIBRO (ficha editorial: miniatura de la portada + título; todo el bloque enlaza a la página del libro) -->
+        <a href="/book.html" class="lk-book" style="display: flex; align-items: center; text-align: left; background-color: #F8F4EC; color: #2B2723; border: 1px solid #1E1E1E; padding: 1.8rem 12.5rem 1.8rem 1.6rem; min-height: 13.5rem; border-radius: var(--radius); text-decoration: none; box-shadow: 0 4px 15px rgba(0,0,0,0.03); transition: transform 0.3s ease; margin: 3rem 0 2.5rem;">
+            <span style="display: flex; flex-direction: column; gap: 0.45rem;">
+                <span style="font-family: 'Cormorant Garamond', Garamond, serif; font-weight: 500; font-size: 1.85rem; line-height: 1.05; color: #2B2723;">По ту сторону <em style="font-style: italic; color: #BF653F;">правил</em></span>
+                <span style="font-size: 0.85rem; line-height: 1.4; color: var(--muted);">Когнитивная грамматика испанского языка через призму русского</span>
+            </span>
+            <span class="lk-stage" aria-hidden="true">
+                <span class="bk-book" style="display:block">
+                    <span class="bk-book-back" style="display:block"></span>
+                    <span class="bk-book-pages" style="display:block"></span>
+                    <span class="bk-book-front" style="display:block">
+                        <picture>
+                            <source srcset="/images/kniga-cover.webp" type="image/webp">
+                            <img src="/images/kniga-cover.jpg" alt="" width="900" height="1481">
+                        </picture>
+                    </span>
+                </span>
+            </span>
+        </a>
+
+        <!-- 1. ABONEMENT (Fondo terracota + Borde negro consistente + Espacio extra abajo) -->
+        <a href="https://buy.stripe.com/4gM5kD3msdKS7Aab9J1ck03" target="_blank" style="display: flex; flex-direction: column; align-items: center; background-color: #B56B6B; color: #EDEAE5; padding: 1.75rem; border-radius: var(--radius); text-decoration: none; border: 1px solid #1E1E1E; box-shadow: 0 10px 30px rgba(0,0,0,0.06); transition: transform 0.3s ease; margin-bottom: 2.5rem; /* Separación visual para jerarquía */">
+            <span style="font-family: var(--font-header); font-size: 1.4rem; margin-bottom: 0.3rem; color: #EDEAE5;">Абонемент · 4 занятия</span>
+            <span style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.8rem; font-style: italic; border-bottom: 1px solid rgba(237,234,229,0.2); padding-bottom: 4px; width: fit-content;">Фиксированное место в расписании</span>
+            
+            <!-- Precio con "/ месяц" explícito y tachado discreto -->
+            <div style="display: flex; align-items: baseline; justify-content: center; gap: 0.6rem; margin-top: 0.5rem;">
+                <span style="font-family: var(--font-header); font-size: 1.8rem; font-weight: 500; color: #EDEAE5;">130€</span>
+                <span style="font-size: 1.05rem; opacity: 0.5; text-decoration: line-through; color: #EDEAE5;">140€</span>
+                <span style="font-size: 0.85rem; opacity: 0.7; color: #EDEAE5; margin-left: 0.2rem;">/ месяц</span>
+            </div>
+        </a>
+
+        <!-- GRUPO SECUNDARIO (Con espacio uniforme entre ellos) -->
+        <div style="width: 100%; display: flex; flex-direction: column; gap: 1.2rem;">
+
+            <!-- 2. CLASE INDIVIDUAL (Blanco + Borde negro consistente) -->
+            <a href="https://calendly.com/nazar-dezign/clase-individual" target="_blank" style="display: flex; flex-direction: column; background-color: white; color: var(--color-charcoal); border: 1px solid #1E1E1E; padding: 1.5rem; border-radius: var(--radius); text-decoration: none; box-shadow: 0 4px 15px rgba(0,0,0,0.02); transition: transform 0.3s ease;">
+                <span style="font-family: var(--font-header); font-size: 1.3rem; margin-bottom: 0.2rem;">Индивидуальный урок</span>
+                <span style="font-size: 0.95rem; color: var(--muted);">60 минут · 35€</span>
+            </a>
+
+            <!-- 3. MATERIALES (Transparente + Borde presente pero suave) -->
+            <a href="/ru/materiales.html?utm_source=instagram&amp;utm_medium=bio&amp;utm_campaign=links" style="display: flex; flex-direction: column; background-color: transparent; color: var(--color-charcoal); border: 1.5px solid rgba(26,26,26,0.15); padding: 1.5rem; border-radius: var(--radius); text-decoration: none; transition: transform 0.3s ease;">
+                <span style="font-family: var(--font-header); font-size: 1.3rem; margin-bottom: 0.2rem; color: #B56B6B;">Учебные материалы →</span>
+                <span style="font-size: 0.9rem; color: var(--muted);">Авторские PDF и шпаргалки (от 0€)</span>
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- ENLACE A LA WEB COMPLETA -->
+    <div style="margin-top: 4.5rem;">
+        <a href="/ru/index.html" class="link" style="font-size: 0.95rem; font-weight: 500;">
+            Перейти на главный сайт →
+        </a>
+    </div>
+
+  </main>
+
+</body>
+</html>
