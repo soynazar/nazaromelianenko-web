@@ -53,7 +53,7 @@
 
   <h1 id="h">Как вам <em>книга?</em></h1>
   <div class="rule"></div>
-  <p id="lead">Оцените его в один клик.</p>
+  <p id="lead">Оцените её в один клик.</p>
 
   <div class="stars" id="s" role="radiogroup" aria-label="Оценка от одной до пяти звёзд"></div>
   <p class="saved" id="sv"></p>
@@ -61,10 +61,10 @@
   <div class="more" id="m">
     <form id="f" novalidate>
       <label class="f" for="t">Несколько слов <span class="opt">– по желанию</span></label>
-      <textarea id="t" maxlength="3000" placeholder="Что отозвалось, что удивило, какой вопрос остался…"></textarea>
+      <textarea id="t" maxlength="3000" placeholder="Что показалось важным, что удивило, какие вопросы остались…"></textarea>
       <label class="f" for="n">Подпись <span class="opt">– по желанию</span></label>
       <input id="n" type="text" maxlength="120" autocomplete="name" placeholder="Имя или инициалы">
-      <label class="consent"><input id="p" type="checkbox"><span>Отзыв можно опубликовать с этой подписью.</span></label>
+      <label class="consent"><input id="p" type="checkbox"><span>Разрешаю опубликовать отзыв с этой подписью.</span></label>
       <button class="send" id="b" type="submit">Отправить отзыв</button>
       <p class="err" id="e"></p>
     </form>
@@ -103,7 +103,7 @@
     send({}).then(function(){
       sv.textContent='Оценка сохранена. Спасибо.';
       document.getElementById('h').innerHTML='Спасибо<br><em>за оценку</em>';
-      document.getElementById('lead').textContent='Если есть желание, поделитесь впечатлениями.';
+      document.getElementById('lead').textContent='Буду признателен, если поделитесь впечатлениями.';
       m.style.display='block';
     }).catch(function(){sv.textContent='Не удалось сохранить. Попробуйте ещё раз.';});
   }
