@@ -19,6 +19,11 @@
       "source": "/ru/kniga-anons.html",
       "destination": "/book.html",
       "permanent": false
+    },
+    {
+      "source": "/kurs",
+      "destination": "/ru/predzapis.html",
+      "permanent": false
     }
   ]
 }
