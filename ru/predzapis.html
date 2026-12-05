@@ -29,6 +29,11 @@
     label.f{display:block;font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#6A6159;margin:0 0 .5rem}
     input[type=email]{width:100%;font:inherit;font-size:1rem;padding:.9rem 1rem;border:1px solid #2B2723;border-radius:2px;background:#FBF9F6;color:#2B2723;outline:none}
     input[type=email]:focus{border-color:#BF653F}
+    fieldset{border:0;padding:0;margin:1.4rem 0 0}
+    legend{padding:0;font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#6A6159;margin:0 0 .6rem}
+    .opt{display:flex;gap:.7rem;align-items:center;font-size:.92rem;line-height:1.4;color:#3A3430;padding:.7rem 0;border-bottom:1px solid rgba(43,39,35,.14);cursor:pointer}
+    .opt:first-of-type{border-top:1px solid rgba(43,39,35,.14)}
+    .opt input{margin:0;accent-color:#BF653F}
     .consent{display:flex;gap:.7rem;align-items:flex-start;font-size:.78rem;line-height:1.5;color:#6A6159;margin:1rem 0 1.4rem}
     .consent input{margin-top:.2rem;accent-color:#BF653F}
     button{width:100%;font:inherit;font-size:.74rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding:1.05rem;border:1px solid #2B2723;background:#2B2723;color:#F4F1ED;border-radius:2px;cursor:pointer;transition:background .25s,color .25s}
@@ -58,11 +63,17 @@
     <form id="f" novalidate>
       <label class="f" for="email">Электронная почта</label>
       <input id="email" name="EMAIL" type="email" autocomplete="email" required placeholder="name@example.com">
+      <fieldset>
+        <legend>Для кого этот курс?</legend>
+        <label class="opt"><input type="radio" name="perfil" value="cero">Начинаю с нуля</label>
+        <label class="opt"><input type="radio" name="perfil" value="reinicio">Уже учил(а), но хочу заново и по-другому</label>
+        <label class="opt"><input type="radio" name="perfil" value="cercano">Для близкого человека</label>
+      </fieldset>
       <label class="consent"><input id="ok" type="checkbox" required><span>Я согласен(на) получать письма об этом курсе. Отписаться можно в любой момент.</span></label>
       <button id="b" type="submit">Записаться в список</button>
       <p class="err" id="e"></p>
     </form>
-    <p class="legal">Адрес хранится в сервисе рассылок Brevo и используется только для писем об этом курсе.</p>
+    <p class="legal">Адрес и ответ используются только для писем об этом курсе.</p>
   </div>
 
   <div class="done" id="d">
@@ -81,6 +92,9 @@
 (function(){
   // Formulario de Brevo «На все времена – предзапись» (lista «Curso На все времена · espera», doble opt-in).
   var ACTION='https://f3da5978.sibforms.com/serve/MUIFANZjAoiwi741nFDuS_kjW75X-cqZ3hbLcaIVyKwSv-AiU63nWdYda6hRE0a4o-RnSYv865Vk1_VqCwXxck0pHpvM1um7roLTaqIt56pXc8Odvl1RV7tH1U9IZy3Iy0V6b2euDeKqubgk9epIKlVM6OkXJOyjS9Yf8B5ZI-jCBymkvvp5QBR_LMRhY2CE79yp1NwjvGVc7AkDrQ==';
+  // Respuesta a «Для кого этот курс?»: tabla curso_espera_perfil en Supabase (solo inserción, vía RPC).
+  var API='https://chwbvfyyorfjyttbwtad.supabase.co/rest/v1/rpc/perfil_curso';
+  var KEY='sb_publishable_pG-IU-4E8rppZlhSt5I7bA_soRU3wOq';
   var wrap=document.getElementById('form-wrap');
   // Vuelta desde el enlace de confirmación del correo (?ok=1).
   if(/[?&]ok=1/.test(location.search)){wrap.style.display='none';document.getElementById('c').style.display='block';return;}
@@ -89,10 +103,14 @@
     ev.preventDefault();
     var m=document.getElementById('email').value.trim();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)){e.textContent='Проверьте адрес – кажется, в нём ошибка.';return;}
+    var pr=f.querySelector('input[name=perfil]:checked');
+    if(!pr){e.textContent='Выберите, для кого этот курс.';return;}
     if(!document.getElementById('ok').checked){e.textContent='Отметьте согласие на получение писем.';return;}
     e.textContent='';b.disabled=true;
     var d=new FormData();d.append('EMAIL',m);d.append('OPT_IN','1');d.append('email_address_check','');d.append('locale','ru');d.append('html_type','simple');
-    var ok=function(){wrap.style.display='none';document.getElementById('d').style.display='block';};
+    var ok=function(){
+      fetch(API,{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({p_email:m,p_perfil:pr.value})}).catch(function(){});
+      wrap.style.display='none';document.getElementById('d').style.display='block';};
     var fail=function(){b.disabled=false;e.textContent='Не получилось записаться. Попробуйте ещё раз.';};
     fetch(ACTION+'?isAjax=1',{method:'POST',body:d}).then(function(r){return r.json();}).then(function(j){
       if(j&&j.success){ok();}else{b.disabled=false;e.textContent=(j&&j.message)?j.message:'Не получилось записаться. Попробуйте ещё раз.';}
