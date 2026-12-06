@@ -653,8 +653,9 @@ function sinApuntar(c){
   const fin=new Date(c.fecha+'T'+String(c.hora||'00:00:00').slice(0,8)); fin.setMinutes(fin.getMinutes()+60);
   return fin<new Date();
 }
-/* Clase reservada como abono (Calendly) que no está colgada de ningún bono */
-const abonoSinBono=c=>c.modo==='calendly_abono' && c.bono_id==null && !esCancelada(c);
+/* Clase reservada como abono (Calendly) sin bono y sin precio propio */
+/* Resuelta = tiene bono, o se le puso precio propio (cobrada suelta). El SYNC la crea sin precio. */
+const abonoSinBono=c=>c.modo==='calendly_abono' && c.bono_id==null && (c.precio==null) && !esCancelada(c);
 const abonoSinBonoDe=id=>D.clases.filter(c=>c.alumno_id===id && abonoSinBono(c));
 const pendientesDe=id=>D.clases.filter(c=>c.alumno_id===id && sinApuntar(c));
 function renderSidebar(){
