@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Запись для диагностики – Назар Омельяненко</title>
+  <meta name="description" content="Запись устной речи для персональной диагностики: пять тем-подсказок или ваш аудиофайл." />
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="/images/favicon/apple-touch-icon.png">
+
+  <script src="/js/include.js" defer></script>
+  <script src="/js/lang-switch.js" defer></script>
+
+  <style>
+    /* Complementos de esta página. Base: diagnostika.html (page-hero, bio-grid, editorial-block, bk-btn). */
+    .zp-kicker { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-terracotta); margin-bottom: 1rem; font-weight: 500; }
+    .zp-tabs { display: flex; gap: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin: 2rem 0 2.5rem; }
+    .zp-tab { flex: 1; padding: 0.9rem 1rem; background: transparent; border: none; font: inherit; font-size: 0.95rem; color: var(--muted); cursor: pointer; transition: background 0.3s ease, color 0.3s ease; }
+    .zp-tab + .zp-tab { border-left: 1px solid var(--line); }
+    .zp-tab.is-on { background: var(--color-charcoal); color: var(--color-arena); }
+
+    .zp-topic { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; padding: 2rem; margin-bottom: 1.25rem; transition: border-color 0.3s ease; }
+    .zp-topic.is-done { border-color: rgba(226, 114, 91, 0.55); }
+    .zp-topic-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
+    .zp-topic-head h3 { font-family: var(--font-header); font-size: 1.35rem; font-weight: 400; margin: 0; }
+    .zp-topic-time { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+    .zp-prompt { font-family: var(--font-body); font-style: normal; font-weight: 500; font-size: 1.05rem; line-height: 1.65; color: var(--color-charcoal); margin: 0 0 0.6rem; }
+    .zp-hint { font-size: 0.92rem; color: var(--muted); line-height: 1.6; margin: 0 0 1.5rem; }
+
+    .zp-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+    .zp-btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.1rem; border-radius: 999px; border: 1px solid var(--color-charcoal); background: transparent; color: var(--color-charcoal); font: inherit; font-size: 0.88rem; cursor: pointer; transition: background 0.3s ease, color 0.3s ease; }
+    .zp-btn:hover { background: var(--color-charcoal); color: var(--color-arena); }
+    .zp-btn.is-rec { background: var(--color-terracotta); border-color: var(--color-terracotta); color: #fff; }
+    .zp-btn[hidden] { display: none; }
+    .zp-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .zp-btn.is-rec .zp-dot { animation: zpPulse 1.2s ease-in-out infinite; }
+    @keyframes zpPulse { 50% { opacity: 0.25; } }
+    .zp-clock { font-variant-numeric: tabular-nums; font-size: 0.95rem; color: var(--muted); margin-left: auto; }
+    .zp-topic audio { width: 100%; margin-top: 1.25rem; height: 36px; }
+
+    .zp-total { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 1.25rem; padding: 1rem 1.5rem; margin: 2rem 0 0; background: var(--color-arena); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 -6px 24px rgba(0,0,0,0.04); }
+    .zp-bar { flex: 1; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+    .zp-bar span { display: block; height: 100%; width: 0; background: var(--color-terracotta); transition: width 0.4s ease; }
+    .zp-total-text { font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .zp-drop { display: block; border: 1px dashed rgba(26,26,26,0.35); border-radius: var(--radius); padding: 3rem 2rem; text-align: center; cursor: pointer; background: #fff; transition: border-color 0.3s ease; }
+    .zp-drop:hover { border-color: var(--color-terracotta); }
+    .zp-drop strong { display: block; font-family: var(--font-header); font-weight: 400; font-size: 1.3rem; margin-bottom: 0.5rem; }
+    .zp-drop span { font-size: 0.9rem; color: var(--muted); }
+    .zp-file { margin-top: 1rem; font-size: 0.92rem; }
+
+    .zp-send .form-group { margin-bottom: 2rem; }
+    .zp-check { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.95rem; line-height: 1.6; margin-bottom: 1rem; cursor: pointer; }
+    .zp-check input { margin-top: 0.35rem; accent-color: var(--color-terracotta); flex: none; }
+    .zp-check small { display: block; color: var(--muted); font-size: 0.85rem; }
+    .zp-status { margin-top: 1.25rem; font-size: 0.92rem; color: var(--muted); min-height: 1.5em; }
+    .zp-status.is-ok { color: var(--color-slate); }
+    .bk-btn[disabled] { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .zp-steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+    .zp-steps li { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.92rem; color: var(--muted); }
+    .zp-steps li.is-done { color: var(--color-charcoal); }
+    .zp-steps li.is-done::after { content: "✓"; color: var(--color-terracotta); }
+
+    @media (max-width: 768px) {
+      .zp-topic { padding: 1.5rem 1.25rem; }
+      .zp-topic-head { flex-direction: column; gap: 0.25rem; }
+      .zp-clock { margin-left: 0; width: 100%; }
+      .zp-total { padding: 0.9rem 1rem; gap: 0.75rem; }
+    }
+  </style>
+</head>
+
+<body class="is-loading bk-page">
+
+  <div id="header-slot"></div>
+
+  <main class="page bk">
+
+    <section class="container page-hero" style="padding-bottom: 2rem;">
+      <h1>Запись для диагностики</h1>
+      <p class="lead">
+        Спасибо за заказ. Теперь запишите вашу речь – 15–20 минут. Для записи можете использовать готовые формуляры с пятью темами прямо здесь, в браузере, или загрузить готовый аудиофайл.
+      </p>
+    </section>
+
+    <section class="container bio-grid">
+
+      <aside class="bio-sidebar">
+        <h3 class="sidebar-title">Ваш заказ</h3>
+
+        <div class="bio-data-item">
+          <strong>Диагностика речи</strong>
+          <p id="zp-paid">59 € · оплачено</p>
+        </div>
+
+        <div class="bio-data-item">
+          <strong>Темы</strong>
+          <ul class="zp-steps" id="zp-steps">
+            <li data-i="1">1 · О себе</li>
+            <li data-i="2">2 · История</li>
+            <li data-i="3">3 · Мнение</li>
+            <li data-i="4">4 · Если бы…</li>
+            <li data-i="5">5 · Совет</li>
+          </ul>
+        </div>
+
+        <div class="bio-data-item">
+          <strong>Срок</strong>
+          <p>Отчёт придёт на ваш email в течение 7 дней после отправки записи</p>
+        </div>
+      </aside>
+
+      <div class="bio-content">
+
+        <article class="editorial-block">
+          <div class="zp-kicker">Перед началом</div>
+          <h2>Как записывать</h2>
+          <p>Не готовьте текст заранее и не читайте с листа: говорите так, как говорили бы с собеседником. Паузы, поиск слов и оговорки – это нормально, именно они и нужны для анализа. Каждую запись можно поставить на паузу или перезаписать.</p>
+          <p>Для хорошего качества аудио лучше всего – тихая комната и наушники с микрофоном. Перед первой записью браузер попросит доступ к микрофону.</p>
+
+          <div class="zp-tabs" role="tablist">
+            <button type="button" class="zp-tab is-on" data-mode="rec" role="tab">Записать здесь</button>
+            <button type="button" class="zp-tab" data-mode="file" role="tab">Загрузить файл</button>
+          </div>
+
+          <!-- Grabación por temas -->
+          <div id="zp-rec">
+
+            <div class="zp-topic" data-i="1">
+              <div class="zp-topic-head"><h3>1 · О себе</h3><span class="zp-topic-time">около 3 минут</span></div>
+              <p class="zp-prompt">Preséntate: ¿a qué te dedicas, dónde vives y por qué aprendes español?</p>
+              <p class="zp-hint">Расскажите о себе как при знакомстве – без спешки, с подробностями.</p>
+              <div class="zp-controls"></div>
+            </div>
+
+            <div class="zp-topic" data-i="2">
+              <div class="zp-topic-head"><h3>2 · История</h3><span class="zp-topic-time">около 4 минут</span></div>
+              <p class="zp-prompt">Cuenta algo que te pasó: un viaje, una mudanza o un día que recuerdas bien. ¿Qué pasó, cómo era todo y cómo terminó?</p>
+              <p class="zp-hint">Рассказ о прошлом: события, обстановка, чем всё закончилось.</p>
+              <div class="zp-controls"></div>
+            </div>
+
+            <div class="zp-topic" data-i="3">
+              <div class="zp-topic-head"><h3>3 · Мнение</h3><span class="zp-topic-time">около 4 минут</span></div>
+              <p class="zp-prompt">¿Qué te sorprendió más de la vida en España o de los españoles? ¿Qué te parece bien y qué cambiarías?</p>
+              <p class="zp-hint">Выскажите своё мнение и аргументируйте его.</p>
+              <div class="zp-controls"></div>
+            </div>
+
+            <div class="zp-topic" data-i="4">
+              <div class="zp-topic-head"><h3>4 · Если бы…</h3><span class="zp-topic-time">около 3 минут</span></div>
+              <p class="zp-prompt">Imagina que tienes un año libre y dinero suficiente. ¿Qué harías? ¿Y qué esperas que pase en tu vida en los próximos años?</p>
+              <p class="zp-hint">Воображаемая ситуация и ваши планы.</p>
+              <div class="zp-controls"></div>
+            </div>
+
+            <div class="zp-topic" data-i="5">
+              <div class="zp-topic-head"><h3>5 · Совет</h3><span class="zp-topic-time">около 3 минут</span></div>
+              <p class="zp-prompt">Un amigo viene a vivir a tu ciudad. Explícale qué tiene que hacer los primeros días y qué es mejor evitar.</p>
+              <p class="zp-hint">Объясните и посоветуйте – как живому человеку.</p>
+              <div class="zp-controls"></div>
+            </div>
+
+            <div class="zp-total">
+              <div class="zp-bar"><span id="zp-bar"></span></div>
+              <div class="zp-total-text" id="zp-total">0:00 из 15:00</div>
+            </div>
+          </div>
+
+          <!-- Subida de archivo -->
+          <div id="zp-file" hidden>
+            <label class="zp-drop">
+              <input type="file" id="zp-input" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm,.aac" hidden>
+              <strong>Выберите аудиофайл</strong>
+              <span>MP3, M4A или голосовое сообщение · от 15 минут · до 50 МБ</span>
+            </label>
+            <div class="zp-file" id="zp-file-info"></div>
+          </div>
+        </article>
+
+        <article class="editorial-block zp-send" id="otpravka">
+          <div class="zp-kicker">Отправка</div>
+          <h2>Имейл для вашего отчёта с диагностикой</h2>
+
+          <div class="form-group">
+            <label class="form-label" for="zp-email">Ваш email</label>
+            <input class="form-line" id="zp-email" type="email" placeholder="На него придёт PDF-отчёт" required>
+          </div>
+
+          <label class="zp-check">
+            <input type="checkbox" id="zp-ok" required>
+            <span>Я согласен(-на), чтобы моя запись использовалась для подготовки отчёта.</span>
+          </label>
+          <label class="zp-check">
+            <input type="checkbox" id="zp-corpus">
+            <span>Разрешаю анонимно включить запись в исследовательский корпус.<small>Необязательно. На отчёт это не влияет.</small></span>
+          </label>
+
+          <div class="bk-cta-row" style="margin-top: 2rem;">
+            <button type="button" class="bk-btn is-block" id="zp-send" disabled>Отправить запись</button>
+          </div>
+          <p class="zp-status" id="zp-status">Сначала запишите не меньше 15 минут или загрузите файл.</p>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <script>
+  (function () {
+    var MIN = 15 * 60;              // segundos mínimos
+    var takes = {};                 // tema -> { blob, secs }
+    var fileTake = null;            // { file, secs }
+    var mode = 'rec';
+    var stream = null;
+    var mime = (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) ? 'audio/webm;codecs=opus'
+             : (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/mp4')) ? 'audio/mp4' : '';
+
+    function fmt(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+    function total() {
+      if (mode === 'file') return fileTake ? fileTake.secs : 0;
+      return Object.keys(takes).reduce(function (a, k) { return a + takes[k].secs; }, 0);
+    }
+    function refresh() {
+      var t = total();
+      document.getElementById('zp-bar').style.width = Math.min(100, t / MIN * 100) + '%';
+      document.getElementById('zp-total').textContent = fmt(t) + ' из 15:00';
+      document.querySelectorAll('#zp-steps li').forEach(function (li) { li.classList.toggle('is-done', !!takes[li.dataset.i]); });
+      var email = document.getElementById('zp-email').value.trim();
+      var ok = document.getElementById('zp-ok').checked;
+      var enough = t >= MIN;
+      document.getElementById('zp-send').disabled = !(enough && ok && /.+@.+\..+/.test(email));
+      var st = document.getElementById('zp-status');
+      st.classList.remove('is-ok');
+      st.textContent = !enough ? (t ? 'Записано ' + fmt(t) + '. Нужно не меньше 15 минут.' : 'Сначала запишите не меньше 15 минут или загрузите файл.')
+                     : !/.+@.+\..+/.test(email) ? 'Укажите email, на который придёт отчёт.'
+                     : !ok ? 'Отметьте согласие на обработку записи.' : 'Всё готово к отправке.';
+    }
+
+    async function mic() {
+      if (stream) return stream;
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      return stream;
+    }
+
+    function buildTopic(card) {
+      var i = card.dataset.i, box = card.querySelector('.zp-controls');
+      box.innerHTML =
+        '<button type="button" class="zp-btn" data-a="rec"><span class="zp-dot"></span><span>Начать запись</span></button>' +
+        '<button type="button" class="zp-btn" data-a="pause" hidden>Пауза</button>' +
+        '<button type="button" class="zp-btn" data-a="stop" hidden>Готово</button>' +
+        '<button type="button" class="zp-btn" data-a="redo" hidden>Перезаписать</button>' +
+        '<span class="zp-clock">0:00</span>';
+      var b = function (a) { return box.querySelector('[data-a="' + a + '"]'); };
+      var clock = box.querySelector('.zp-clock');
+      var rec = null, chunks = [], secs = 0, timer = null;
+
+      function tick() { secs += 1; clock.textContent = fmt(secs); }
+      function show(state) {
+        b('rec').hidden = state !== 'idle';
+        b('pause').hidden = !(state === 'rec' || state === 'paused');
+        b('stop').hidden = !(state === 'rec' || state === 'paused');
+        b('redo').hidden = state !== 'done';
+        b('rec').classList.toggle('is-rec', false);
+        b('pause').classList.toggle('is-rec', state === 'rec');
+        b('pause').innerHTML = state === 'paused' ? '<span class="zp-dot"></span>Продолжить' : '<span class="zp-dot"></span>Пауза';
+      }
+
+      b('rec').onclick = async function () {
+        try { await mic(); } catch (e) { alertBox('Браузер не дал доступ к микрофону. Разрешите его в настройках сайта или загрузите готовый файл.'); return; }
+        chunks = []; secs = 0; clock.textContent = '0:00';
+        rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+        rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          var blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+          takes[i] = { blob: blob, secs: secs };
+          var old = card.querySelector('audio'); if (old) old.remove();
+          var au = document.createElement('audio'); au.controls = true; au.src = URL.createObjectURL(blob); card.appendChild(au);
+          card.classList.add('is-done'); show('done'); refresh();
+        };
+        rec.start(1000); timer = setInterval(tick, 1000); show('rec');
+      };
+      b('pause').onclick = function () {
+        if (rec.state === 'recording') { rec.pause(); clearInterval(timer); show('paused'); }
+        else { rec.resume(); timer = setInterval(tick, 1000); show('rec'); }
+      };
+      b('stop').onclick = function () { clearInterval(timer); rec.stop(); };
+      b('redo').onclick = function () {
+        delete takes[i]; card.classList.remove('is-done');
+        var old = card.querySelector('audio'); if (old) old.remove();
+        clock.textContent = '0:00'; show('idle'); refresh();
+      };
+      show('idle');
+    }
+
+    function alertBox(text) { var st = document.getElementById('zp-status'); st.textContent = text; st.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+
+    document.querySelectorAll('.zp-topic').forEach(buildTopic);
+
+    document.querySelectorAll('.zp-tab').forEach(function (t) {
+      t.onclick = function () {
+        mode = t.dataset.mode;
+        document.querySelectorAll('.zp-tab').forEach(function (x) { x.classList.toggle('is-on', x === t); });
+        document.getElementById('zp-rec').hidden = mode !== 'rec';
+        document.getElementById('zp-file').hidden = mode !== 'file';
+        refresh();
+      };
+    });
+
+    document.getElementById('zp-input').onchange = function (e) {
+      var f = e.target.files[0], info = document.getElementById('zp-file-info');
+      if (!f) return;
+      if (f.size > 50 * 1024 * 1024) { info.textContent = 'Файл больше 50 МБ. Сохраните его в MP3 или M4A или запишите здесь.'; fileTake = null; refresh(); return; }
+      var au = document.createElement('audio'); au.preload = 'metadata'; au.src = URL.createObjectURL(f);
+      au.onloadedmetadata = function () {
+        fileTake = { file: f, secs: isFinite(au.duration) ? au.duration : MIN };
+        info.textContent = f.name + ' · ' + fmt(fileTake.secs);
+        refresh();
+      };
+    };
+
+    ['zp-email', 'zp-ok'].forEach(function (id) { document.getElementById(id).addEventListener('input', refresh); document.getElementById(id).addEventListener('change', refresh); });
+
+    // ---- Envío real: función "diagnostica" de Supabase (comprueba el pago en Stripe) ----
+    var API = 'https://chwbvfyyorfjyttbwtad.supabase.co/functions/v1/diagnostica';
+    var q = new URLSearchParams(location.search);
+    var S = q.get('s') || '';
+    var DEMO = q.get('demo') === '1';
+    var sent = false;
+
+    function api(body) {
+      body.s = S;
+      return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); });
+    }
+    function lock(title, text) {
+      document.querySelector('.bio-content').innerHTML =
+        '<article class="editorial-block"><h2>' + title + '</h2><p>' + text + '</p></article>';
+      document.getElementById('zp-paid').textContent = '59 €';
+    }
+    var NO_PAGO = ['Страница записи открывается после оплаты', 'Чтобы записать речь для диагностики, сначала оформите заказ. После оплаты вы автоматически вернётесь на эту страницу. <a href="/ru/diagnostika.html#zakaz" class="link">Заказать диагностику →</a>'];
+    var YA = ['Запись уже получена', 'Спасибо. Отчёт придёт на ваш email в течение 7 дней. Если у вас есть вопросы, напишите на <a href="mailto:info@nazaromelianenko.com" class="link">info@nazaromelianenko.com</a>.'];
+
+    if (!DEMO) {
+      if (!/^cs_(live|test)_/.test(S)) { lock(NO_PAGO[0], NO_PAGO[1]); }
+      else {
+        api({ accion: 'estado' }).then(function (j) {
+          if (!j.pagada) { lock(NO_PAGO[0], NO_PAGO[1]); return; }
+          if (j.estado && j.estado !== 'pagada') { lock(YA[0], YA[1]); return; }
+          var em = document.getElementById('zp-email');
+          if (!em.value && (j.email || j.email_pago)) { em.value = j.email || j.email_pago; refresh(); }
+        }).catch(function () { /* si la red falla, se deja grabar; el envío volverá a comprobar */ });
+      }
+    }
+
+    window.addEventListener('beforeunload', function (e) {
+      if (!sent && (Object.keys(takes).length || fileTake)) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    function put(url, blob, type) {
+      return fetch(url, { method: 'PUT', headers: { 'content-type': type || 'application/octet-stream', 'x-upsert': 'true' }, body: blob })
+        .then(function (r) { if (!r.ok) throw new Error('upload ' + r.status); });
+    }
+
+    document.getElementById('zp-send').onclick = function () {
+      var btn = this, st = document.getElementById('zp-status');
+      var email = document.getElementById('zp-email').value.trim();
+      if (DEMO) { st.classList.add('is-ok'); st.textContent = 'Демо: запись не отправляется.'; return; }
+      var items = mode === 'file'
+        ? [{ blob: fileTake.file, nombre: fileTake.file.name, tipo: fileTake.file.type, segundos: Math.round(fileTake.secs) }]
+        : Object.keys(takes).sort().map(function (k) { return { blob: takes[k].blob, nombre: 'tema-' + k + '.webm', tipo: takes[k].blob.type, segundos: takes[k].secs }; });
+      btn.disabled = true; st.classList.remove('is-ok'); st.textContent = 'Отправляем запись…';
+      api({ accion: 'subir', archivos: items.map(function (x) { return { nombre: x.nombre, tipo: x.tipo, bytes: x.blob.size, segundos: x.segundos }; }) })
+        .then(function (j) {
+          if (j._status !== 200) throw new Error(j.error || 'subir');
+          var n = 0;
+          return j.subidas.reduce(function (p, u, i) {
+            return p.then(function () { st.textContent = 'Отправляем запись… ' + (++n) + ' из ' + items.length; return put(u.url, items[i].blob, items[i].tipo); });
+          }, Promise.resolve()).then(function () { return j.subidas; });
+        })
+        .then(function (subidas) {
+          return api({ accion: 'enviar', email: email, consentimiento: true, corpus: document.getElementById('zp-corpus').checked,
+                       archivos: subidas.map(function (u, i) { return { ruta: u.ruta, segundos: items[i].segundos }; }) });
+        })
+        .then(function (j) {
+          if (j._status !== 200) throw new Error(j.error || 'enviar');
+          sent = true;
+          lock('Спасибо, запись получена', 'Подтверждение придёт на ' + email.replace(/</g, '&lt;') + '. Персональный PDF-отчёт – в течение 7 дней. Если письма нет, проверьте папку «Спам».');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        })
+        .catch(function (e) {
+          btn.disabled = false;
+          st.textContent = 'Не удалось отправить запись. Проверьте соединение и попробуйте ещё раз. Если не получится – напишите на info@nazaromelianenko.com.';
+          console.error(e);
+        });
+    };
+
+    refresh();
+  })();
+  </script>
+</body>
+</html>
