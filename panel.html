@@ -170,6 +170,9 @@ main{flex:1;padding:28px 40px; overflow-y: auto;}
 .luz.roja{background:#c4472f;box-shadow:0 0 0 3px #c4472f33;margin-left:5px}
 .sinap.rojo{color:#a63a25;background:#f8e1db}
 .aviso-bono{margin:12px 0 14px;padding:10px 14px;border-radius:10px;background:#f8e1db;border:1px solid #efc3b8;font-size:13px;color:#7d2a19}
+.sem-bono{flex-basis:100%;color:#a63a25;font-size:11px;letter-spacing:.04em;text-transform:none;cursor:help}
+.cobro-ok{margin-top:6px;font-size:12px;color:#2f7a4d}
+.cobro-aviso{margin-top:6px;font-size:12px;color:#7d5a12;background:#fbf0dc;border-radius:6px;padding:4px 10px}
 .aviso-bono b{font-weight:500}
 .luz{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0a526;box-shadow:0 0 0 3px #e0a52633;margin-left:8px;vertical-align:middle}
 .sinap{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9a5f12;background:#fbf0dc;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:middle}
@@ -191,7 +194,7 @@ a.mchip{text-decoration:none}a.mchip:hover{border-color:var(--terra);cursor:poin
 .deb-hint button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font-size:12px;color:var(--ink)}
 .deb-hint button:hover{border-color:var(--muted)}
 /* semáforo del sistema */
-.side-sem{margin:0 16px 12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);transition:.2s}
+.side-sem{margin:0 16px 12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;cursor:pointer;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);transition:.2s}
 .side-sem:hover{border-color:var(--muted)}
 .sem-dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--muted2)}
 .sem-dot.ok{background:var(--green)}.sem-dot.warn{background:#c98a1b}.sem-dot.bad{background:var(--red)}.sem-dot.na{background:var(--muted2)}
@@ -664,9 +667,9 @@ function renderSidebar(){
   const el=document.getElementById('studentList');
   el.innerHTML=D.alumnos.filter(a=>a.activo).map(a=>{
     const sb=saldoBono(a.id), d=deudaAlumno(a.id), np=pendientesDe(a.id).length;
-    const nb=abonoSinBonoDe(a.id).length;
+    const nb=abonoSinBonoDe(a.id).length+cobroSinBonoDe(a.id).length;
     const luz=(np?`<span class="luz" title="${np} clase${np>1?'s':''} sin apuntar"></span>`:'')
-      +(nb?`<span class="luz roja" title="${nb} clase${nb>1?'s':''} de bono sin bono asignado"></span>`:'');
+      +(nb?`<span class="luz roja" title="${nb} aviso${nb>1?'s':''} de bono: míralo en la ficha"></span>`:'');
     const saldoHtml = sb.total > 0
       ? `<div class="badge paid" style="font-size:10px; padding:2px 6px;">${sb.restantes} BONO</div>`
       : (d.clases > 0 ? `<div class="sd neg">-${d.clases}</div>` : `<div class="sd">0</div>`);
@@ -678,6 +681,10 @@ function renderSidebar(){
     </div>`}).join('');
 }
 
+function avisoCobroSinBono(a){
+  const x=cobroSinBonoDe(a.id); if(!x.length) return '';
+  return `<div class="aviso-bono"><b>Stripe cobró un bono y no hay bono creado</b> (${x.map(i=>eur(i.imp)+' € el '+fmtD(i.dia)).join(', ')}). Créalo con «Pago de abono».</div>`;
+}
 function avisoBono(a){
   const x=abonoSinBonoDe(a.id); if(!x.length) return '';
   const cs=x.map(c=>fmtD(c.fecha)).join(', ');
@@ -707,7 +714,7 @@ function renderAlumno(){
       ${bonoLinea(a)}
     </div>
   </div>
-  ${avisoBono(a)}
+  ${avisoCobroSinBono(a)}${avisoBono(a)}
   <div class="stats">
     ${sb.total > 0 ? `<div><div class="lb" style="color:var(--terra-dark)">Bono</div><div class="vl" style="color:var(--terra-dark)">${sb.restantes}/${sb.total}</div></div>` : ''}
     <div><div class="lb">Impartidas</div><div class="vl">${st.impartidas}</div></div>
@@ -859,6 +866,7 @@ async function cargarSistema(abrir){
     SIS={listo:false,eventos:[],estado:[],errEv:String(err),errEs:String(err)};
   }
   try{renderSemaforo();if(abrir)renderSistema()}catch(err){console.error(err)}
+  try{render()}catch(err){console.error(err)}   // los avisos de bono dependen de estos datos
 }
 function calcSistema(){
   const ahora=SIS.estado.find(x=>x.clave==='copia_nocturna');
@@ -883,11 +891,46 @@ function calcSistema(){
     d:SIS.errEv?'—':(porAnotar.length?porAnotar.length+' cobro(s) llegados por Stripe que aún no has marcado como anotados.':'Todo anotado.')};
   return{copia,stripe,anotar,errores,revisar,porAnotar};
 }
+/* Cruce abono de Stripe <-> bono del panel (solo lectura).
+   Alumno = email actual de la ficha; si no, el que propuso la función. Bono = mismo importe y fecha de compra
+   entre 1 día antes y 7 después del aviso; un bono casa con un solo aviso (el más cercano en fecha). */
+let _conc={k:null,v:null};
+function conciliarBonos(){
+  if(!SIS||!SIS.listo||SIS.errEv) return null;
+  if(_conc.k===SIS.eventos&&_conc.d===D&&_conc.e===EMAILS) return _conc.v;
+  const diaDe=iso=>{const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const dif=(a,b)=>Math.round((Date.parse(a+'T00:00:00')-Date.parse(b+'T00:00:00'))/864e5);
+  const porEmail=new Map(EMAILS.map(e=>[String(e.email||'').toLowerCase().trim(),e.alumno_id]));
+  const evs=SIS.eventos.filter(x=>x.clasificacion==='abono'&&x.estado!=='ignorado').slice().sort((x,y)=>String(x.recibido_en).localeCompare(String(y.recibido_en)));
+  const porBono=new Map(), sinBono=[], sinAlumno=[], usados=new Set();
+  for(const e of evs){
+    const dia=diaDe(e.recibido_en), imp=Number(e.importe_eur||0);
+    const al=porEmail.get(String(e.email_pagador||'').toLowerCase().trim())||e.alumno_id_propuesto||null;
+    const info={ev:e,dia,imp,al};
+    if(!al){sinAlumno.push(info);continue}
+    const cand=D.bonos.filter(b=>b.alumno_id===al&&!usados.has(b.id)&&Math.abs(Number(b.precio)-imp)<0.01&&dif(b.fecha_compra,dia)>=-1&&dif(b.fecha_compra,dia)<=7)
+      .sort((x,y)=>Math.abs(dif(x.fecha_compra,dia))-Math.abs(dif(y.fecha_compra,dia)))[0];
+    if(cand){usados.add(cand.id);porBono.set(cand.id,info)}else sinBono.push(info);
+  }
+  const inicio=evs.length?diaDe(SIS.eventos.reduce((m,x)=>String(x.recibido_en)<m?String(x.recibido_en):m,String(SIS.eventos[0].recibido_en))):null;
+  const estadoBono=b=>{
+    const m=porBono.get(b.id);
+    if(m) return b.origen==='stripe'?{t:'ok',m}:{t:'metodo',m};
+    if(b.origen==='stripe'&&inicio&&b.fecha_compra>=inicio) return {t:'sin_cobro'};
+    return null;
+  };
+  const v={porBono,sinBono,sinAlumno,estadoBono};
+  _conc={k:SIS.eventos,d:D,e:EMAILS,v};
+  return v;
+}
+const cobroSinBonoDe=id=>{const c=conciliarBonos();return c?c.sinBono.filter(x=>x.al===id):[]};
 function renderSemaforo(){
   const el=document.getElementById('semaforo');if(!el)return;
   const x=calcSistema();
   const dot=i=>`<span class="sem-dot ${i.c}" title="${escH(i.t)}: ${escH(i.d)}"></span>`;
-  el.innerHTML=dot(x.copia)+dot(x.stripe)+dot(x.anotar)+'<span>Sistema'+(x.porAnotar.length?' · '+x.porAnotar.length+' por anotar':'')+'</span>';
+  const c=conciliarBonos(), sa=c?c.sinAlumno.length:0;
+  const tSA=sa?`<span class="sem-bono" title="Stripe cobró un bono y su email no es de ningún alumno. Añade ese email a la ficha del alumno (Editar) o crea el alumno.">${sa} bono${sa>1?'s':''} pagado${sa>1?'s':''} en Stripe sin alumno</span>`:'';
+  el.innerHTML=dot(x.copia)+dot(x.stripe)+dot(x.anotar)+'<span>Sistema'+(x.porAnotar.length?' · '+x.porAnotar.length+' por anotar':'')+'</span>'+tSA;
 }
 const TIPO_EV={abono:'Abono',suelta:'Clase suelta',exclusiva:'Exclusiva',reembolso:'Reembolso',disputa:'Disputa',otro:'Otro'};
 function filaEvento(x,botonIr){
@@ -1324,6 +1367,13 @@ function bonoLinea(a){
   return `<div class="bonoline">Sin bono en curso · el último se compró el <span class="mono">${fmtDY(bs[0].fecha_compra)}</span> ${link}</div>`;
 }
 function openBonos(){editBonoId=null;renderBonos();openOv('ovBonos')}
+function chipCobro(b){
+  const c=conciliarBonos(); if(!c) return '';
+  const r=c.estadoBono(b); if(!r) return '';
+  if(r.t==='ok') return `<div class="cobro-ok">✓ Cobro de Stripe: ${eur(r.m.imp)} € el ${fmtD(r.m.dia)}</div>`;
+  if(r.t==='metodo') return `<div class="cobro-aviso">Stripe cobró ${eur(r.m.imp)} € el ${fmtD(r.m.dia)} y este bono figura como «${esc(b.origen)}». Si fue el mismo pago, cambia el origen a stripe.</div>`;
+  return `<div class="cobro-aviso">Figura como «stripe» pero no hay ningún aviso de cobro de Stripe que case con este bono.</div>`;
+}
 function renderBonos(){
   const a=alumno(alumnoSel); if(!a) return;
   if(editBonoId) return renderBonoForm();
@@ -1339,6 +1389,7 @@ function renderBonos(){
         <span class="badge ${act?'paid':'unpaid'}" style="${act?'':'background:#eee9e3;color:var(--muted)'}">${esc(b.estado).toUpperCase()}</span>
         <button class="icobtn" style="margin-left:auto" onclick="editBono(${b.id})">editar</button>
       </div>
+      ${chipCobro(b)}
       ${u.usadas>b.clases_totales?`<div class="bono-warn">Tiene más clases consumidas (${u.usadas}) que clases en el bono (${b.clases_totales}).</div>`:''}
     </div>`}).join(''):'<div class="empty">Este alumno no tiene bonos.</div>')+
     `<div class="mfoot"><button class="btn btn-terra" onclick="closeOv('ovBonos')">Cerrar</button></div>`;
