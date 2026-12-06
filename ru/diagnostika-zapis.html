@@ -33,7 +33,7 @@
     .zp-topic-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
     .zp-topic-head h3 { font-family: var(--font-header); font-size: 1.35rem; font-weight: 400; margin: 0; }
     .zp-topic-time { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
-    .zp-prompt { font-family: var(--font-header); font-style: italic; font-size: 1.15rem; line-height: 1.6; margin: 0 0 0.6rem; }
+    .zp-prompt { font-family: var(--font-body); font-style: normal; font-weight: 500; font-size: 1.05rem; line-height: 1.65; color: var(--color-charcoal); margin: 0 0 0.6rem; }
     .zp-hint { font-size: 0.92rem; color: var(--muted); line-height: 1.6; margin: 0 0 1.5rem; }
 
     .zp-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
@@ -89,7 +89,7 @@
     <section class="container page-hero" style="padding-bottom: 2rem;">
       <h1>Запись для диагностики</h1>
       <p class="lead">
-        Спасибо за заказ. Осталось записать вашу речь – 15–20 минут. Можно говорить по пяти темам прямо здесь, в браузере, или загрузить готовый аудиофайл.
+        Спасибо за заказ. Теперь запишите вашу речь – 15–20 минут. Для записи можете использовать готовые формуляры с пятью темами прямо здесь, в браузере, или загрузить готовый аудиофайл.
       </p>
     </section>
 
@@ -124,9 +124,9 @@
 
         <article class="editorial-block">
           <div class="zp-kicker">Перед началом</div>
-          <h2>Как записываться</h2>
-          <p>Не готовьте текст заранее и не читайте с листа: говорите так, как говорили бы с собеседником. Паузы, поиск слов и оговорки – это нормально, именно они и нужны для анализа. Каждую тему можно поставить на паузу или перезаписать.</p>
-          <p>Лучше всего – тихая комната и наушники с микрофоном. Перед первой записью браузер попросит доступ к микрофону.</p>
+          <h2>Как записывать</h2>
+          <p>Не готовьте текст заранее и не читайте с листа: говорите так, как говорили бы с собеседником. Паузы, поиск слов и оговорки – это нормально, именно они и нужны для анализа. Каждую запись можно поставить на паузу или перезаписать.</p>
+          <p>Для хорошего качества аудио лучше всего – тихая комната и наушники с микрофоном. Перед первой записью браузер попросит доступ к микрофону.</p>
 
           <div class="zp-tabs" role="tablist">
             <button type="button" class="zp-tab is-on" data-mode="rec" role="tab">Записать здесь</button>
@@ -182,7 +182,7 @@
             <label class="zp-drop">
               <input type="file" id="zp-input" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm,.aac" hidden>
               <strong>Выберите аудиофайл</strong>
-              <span>MP3, M4A, WAV или голосовое сообщение · от 15 минут · до 200 МБ</span>
+              <span>MP3, M4A или голосовое сообщение · от 15 минут · до 50 МБ</span>
             </label>
             <div class="zp-file" id="zp-file-info"></div>
           </div>
@@ -190,7 +190,7 @@
 
         <article class="editorial-block zp-send" id="otpravka">
           <div class="zp-kicker">Отправка</div>
-          <h2>Куда прислать отчёт</h2>
+          <h2>Имейл для вашего отчёта с диагностикой</h2>
 
           <div class="form-group">
             <label class="form-label" for="zp-email">Ваш email</label>
@@ -323,7 +323,7 @@
     document.getElementById('zp-input').onchange = function (e) {
       var f = e.target.files[0], info = document.getElementById('zp-file-info');
       if (!f) return;
-      if (f.size > 200 * 1024 * 1024) { info.textContent = 'Файл больше 200 МБ. Сожмите его или запишите здесь.'; fileTake = null; refresh(); return; }
+      if (f.size > 50 * 1024 * 1024) { info.textContent = 'Файл больше 50 МБ. Сохраните его в MP3 или M4A или запишите здесь.'; fileTake = null; refresh(); return; }
       var au = document.createElement('audio'); au.preload = 'metadata'; au.src = URL.createObjectURL(f);
       au.onloadedmetadata = function () {
         fileTake = { file: f, secs: isFinite(au.duration) ? au.duration : MIN };
@@ -334,11 +334,78 @@
 
     ['zp-email', 'zp-ok'].forEach(function (id) { document.getElementById(id).addEventListener('input', refresh); document.getElementById(id).addEventListener('change', refresh); });
 
-    // Envío: se conecta en el siguiente paso (Supabase). En la maqueta solo confirma.
+    // ---- Envío real: función "diagnostica" de Supabase (comprueba el pago en Stripe) ----
+    var API = 'https://chwbvfyyorfjyttbwtad.supabase.co/functions/v1/diagnostica';
+    var q = new URLSearchParams(location.search);
+    var S = q.get('s') || '';
+    var DEMO = q.get('demo') === '1';
+    var sent = false;
+
+    function api(body) {
+      body.s = S;
+      return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); });
+    }
+    function lock(title, text) {
+      document.querySelector('.bio-content').innerHTML =
+        '<article class="editorial-block"><h2>' + title + '</h2><p>' + text + '</p></article>';
+      document.getElementById('zp-paid').textContent = '59 €';
+    }
+    var NO_PAGO = ['Страница записи открывается после оплаты', 'Чтобы записать речь для диагностики, сначала оформите заказ. После оплаты вы автоматически вернётесь на эту страницу. <a href="/ru/diagnostika.html#zakaz" class="link">Заказать диагностику →</a>'];
+    var YA = ['Запись уже получена', 'Спасибо. Отчёт придёт на ваш email в течение 7 дней. Если у вас есть вопросы, напишите на <a href="mailto:info@nazaromelianenko.com" class="link">info@nazaromelianenko.com</a>.'];
+
+    if (!DEMO) {
+      if (!/^cs_(live|test)_/.test(S)) { lock(NO_PAGO[0], NO_PAGO[1]); }
+      else {
+        api({ accion: 'estado' }).then(function (j) {
+          if (!j.pagada) { lock(NO_PAGO[0], NO_PAGO[1]); return; }
+          if (j.estado && j.estado !== 'pagada') { lock(YA[0], YA[1]); return; }
+          var em = document.getElementById('zp-email');
+          if (!em.value && (j.email || j.email_pago)) { em.value = j.email || j.email_pago; refresh(); }
+        }).catch(function () { /* si la red falla, se deja grabar; el envío volverá a comprobar */ });
+      }
+    }
+
+    window.addEventListener('beforeunload', function (e) {
+      if (!sent && (Object.keys(takes).length || fileTake)) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    function put(url, blob, type) {
+      return fetch(url, { method: 'PUT', headers: { 'content-type': type || 'application/octet-stream', 'x-upsert': 'true' }, body: blob })
+        .then(function (r) { if (!r.ok) throw new Error('upload ' + r.status); });
+    }
+
     document.getElementById('zp-send').onclick = function () {
-      var st = document.getElementById('zp-status');
-      st.classList.add('is-ok');
-      st.textContent = 'Запись получена. Подтверждение придёт на ' + document.getElementById('zp-email').value.trim() + ', отчёт – в течение 7 дней.';
+      var btn = this, st = document.getElementById('zp-status');
+      var email = document.getElementById('zp-email').value.trim();
+      if (DEMO) { st.classList.add('is-ok'); st.textContent = 'Демо: запись не отправляется.'; return; }
+      var items = mode === 'file'
+        ? [{ blob: fileTake.file, nombre: fileTake.file.name, tipo: fileTake.file.type, segundos: Math.round(fileTake.secs) }]
+        : Object.keys(takes).sort().map(function (k) { return { blob: takes[k].blob, nombre: 'tema-' + k + '.webm', tipo: takes[k].blob.type, segundos: takes[k].secs }; });
+      btn.disabled = true; st.classList.remove('is-ok'); st.textContent = 'Отправляем запись…';
+      api({ accion: 'subir', archivos: items.map(function (x) { return { nombre: x.nombre, tipo: x.tipo, bytes: x.blob.size, segundos: x.segundos }; }) })
+        .then(function (j) {
+          if (j._status !== 200) throw new Error(j.error || 'subir');
+          var n = 0;
+          return j.subidas.reduce(function (p, u, i) {
+            return p.then(function () { st.textContent = 'Отправляем запись… ' + (++n) + ' из ' + items.length; return put(u.url, items[i].blob, items[i].tipo); });
+          }, Promise.resolve()).then(function () { return j.subidas; });
+        })
+        .then(function (subidas) {
+          return api({ accion: 'enviar', email: email, consentimiento: true, corpus: document.getElementById('zp-corpus').checked,
+                       archivos: subidas.map(function (u, i) { return { ruta: u.ruta, segundos: items[i].segundos }; }) });
+        })
+        .then(function (j) {
+          if (j._status !== 200) throw new Error(j.error || 'enviar');
+          sent = true;
+          lock('Спасибо, запись получена', 'Подтверждение придёт на ' + email.replace(/</g, '&lt;') + '. Персональный PDF-отчёт – в течение 7 дней. Если письма нет, проверьте папку «Спам».');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        })
+        .catch(function (e) {
+          btn.disabled = false;
+          st.textContent = 'Не удалось отправить запись. Проверьте соединение и попробуйте ещё раз. Если не получится – напишите на info@nazaromelianenko.com.';
+          console.error(e);
+        });
     };
 
     refresh();
