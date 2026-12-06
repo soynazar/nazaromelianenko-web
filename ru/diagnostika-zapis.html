@@ -351,6 +351,24 @@
         '<article class="editorial-block"><h2>' + title + '</h2><p>' + text + '</p></article>';
       document.getElementById('zp-paid').textContent = '59 €';
     }
+    function gracias(email) {
+      var c = 'display:flex;flex-direction:column;background:white;border:1px solid var(--line);border-radius:var(--radius);padding:2rem;color:var(--color-charcoal);text-decoration:none;';
+      var k = 'font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-terracotta);font-weight:600;margin-bottom:0.8rem;';
+      var em = email ? ' на <strong>' + email.replace(/</g, '&lt;') + '</strong>' : '';
+      document.querySelector('.bio-content').innerHTML =
+        '<article class="editorial-block"><div class="zp-kicker">Запись получена</div><h2>Спасибо – самое сложное уже позади</h2>' +
+        '<p>15–20 минут живой речи – это настоящая работа, и именно она даёт материал для точного разбора. Подтверждение уже отправлено' + em + '. Если письма нет, загляните в папку «Спам».</p>' +
+        '<ol class="bk-whys"><li>Я прослушаю вашу запись лично.</li><li>В течение 7 дней пришлю персональный отчёт: каждое наблюдение – с минутой записи.</li><li>Вместе с отчётом вы получите и саму запись, чтобы услышать себя в нужный момент.</li></ol></article>' +
+        '<article class="editorial-block"><div class="zp-kicker">Пока вы ждёте</div><h2>Почему ошибки закономерны</h2>' +
+        '<p>Большинство трудностей, которые покажет отчёт, не случайны: они рождаются на стыке нашего родного языка и испанского. Если хочется понять эту логику уже сейчас:</p>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;margin-top:1.5rem;">' +
+        '<a href="/book.html" style="' + c + '"><span style="' + k + '">Книга</span><span style="font-family:var(--font-header);font-size:1.3rem;margin-bottom:0.6rem;">«По ту сторону правил»</span><span style="font-size:0.92rem;color:var(--muted);line-height:1.6;flex-grow:1;">Как устроен испанский и как его осваивает наш мозг.</span><span style="margin-top:1.2rem;font-size:0.9rem;color:var(--color-terracotta);">Подробнее →</span></a>' +
+        '<a href="/ru/materiales.html" style="' + c + '"><span style="' + k + '">Авторские материалы · от 0 €</span><span style="font-family:var(--font-header);font-size:1.3rem;margin-bottom:0.6rem;">PDF-материалы и шпаргалки</span><span style="font-size:0.92rem;color:var(--muted);line-height:1.6;flex-grow:1;">Для самостоятельной работы в своём темпе.</span><span style="margin-top:1.2rem;font-size:0.9rem;color:var(--color-terracotta);">Подробнее →</span></a>' +
+        '</div></article>';
+      document.getElementById('zp-paid').textContent = '59 € · оплачено';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     var NO_PAGO = ['Страница записи открывается после оплаты', 'Чтобы записать речь для диагностики, сначала оформите заказ. После оплаты вы автоматически вернётесь на эту страницу. <a href="/ru/diagnostika.html#zakaz" class="link">Заказать диагностику →</a>'];
     var YA = ['Запись уже получена', 'Спасибо. Отчёт придёт на ваш email в течение 7 дней. Если у вас есть вопросы, напишите на <a href="mailto:info@nazaromelianenko.com" class="link">info@nazaromelianenko.com</a>.'];
 
@@ -359,7 +377,7 @@
       else {
         api({ accion: 'estado' }).then(function (j) {
           if (!j.pagada) { lock(NO_PAGO[0], NO_PAGO[1]); return; }
-          if (j.estado && j.estado !== 'pagada') { lock(YA[0], YA[1]); return; }
+          if (j.estado && j.estado !== 'pagada') { gracias(j.email || ''); return; }
           var em = document.getElementById('zp-email');
           if (!em.value && (j.email || j.email_pago)) { em.value = j.email || j.email_pago; refresh(); }
         }).catch(function () { /* si la red falla, se deja grabar; el envío volverá a comprobar */ });
@@ -398,7 +416,7 @@
         .then(function (j) {
           if (j._status !== 200) throw new Error(j.error || 'enviar');
           sent = true;
-          lock('Спасибо, запись получена', 'Подтверждение придёт на ' + email.replace(/</g, '&lt;') + '. Персональный PDF-отчёт – в течение 7 дней. Если письма нет, проверьте папку «Спам».');
+          gracias(email);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         })
         .catch(function (e) {
