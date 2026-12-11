@@ -27,6 +27,26 @@
     .lk-stage .bk-book{--t:14px;width:100%!important}
     .lk-stage .bk-book-back{box-shadow:0 18px 34px -10px rgba(40,28,18,.42),0 6px 14px -6px rgba(40,28,18,.28)}
     @media (max-width:480px){.lk-stage{width:128px;right:1.1rem;top:-1.8rem}.lk-stage .bk-book{--t:12px}}
+    /* Diagnóstica: bloque oscuro con el informe en miniatura (mismas hojas que el bloque del prólogo en /book.html) */
+    .lk-dg{position:relative;display:flex;align-items:center;gap:1.2rem;background:#1E1E1E;color:#F2F1EF;border:1px solid #1E1E1E;border-radius:var(--radius);padding:1.7rem 1.5rem 1.7rem 1.6rem;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,0.10);transition:transform .3s ease;overflow:hidden}
+    .lk-dg-txt{display:flex;flex-direction:column;flex:1;min-width:0;text-align:left}
+    .lk-dg-k{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:#eea08f;font-weight:500;margin-bottom:.7rem}
+    .lk-dg-t{font-family:'Cormorant Garamond',Garamond,serif;font-weight:500;font-size:1.6rem;line-height:1.08;color:#fff;margin-bottom:.6rem}
+    .lk-dg-t em{font-style:italic;color:#eea08f}
+    .lk-dg-p{font-size:.84rem;line-height:1.5;color:rgba(242,241,239,.72)}
+    .lk-dg-foot{margin-top:1rem;display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap}
+    .lk-dg-price{font-size:.8rem;color:rgba(242,241,239,.55);letter-spacing:.02em}
+    .lk-dg-more{font-size:.8rem;color:#F2F1EF;border-bottom:1px solid rgba(242,241,239,.35);width:fit-content;padding-bottom:2px}
+    .lk-dg-pages{position:relative;flex:0 0 86px;height:120px;margin-right:.2rem}
+    .lk-dg-pages span{position:absolute;inset:0;background:#f7f4ee;border-radius:2px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+    .lk-dg-pages span:nth-child(1){transform:rotate(-7deg) translate(-8px,4px);opacity:.5}
+    .lk-dg-pages span:nth-child(2){transform:rotate(-2.5deg) translate(-3px,1px);opacity:.78}
+    .lk-dg-pages span:nth-child(3){padding:13px 10px;color:#1E1E1E;font-family:var(--font-header)}
+    .lk-dg-pages b{display:block;font-weight:400;font-size:.62rem;margin-bottom:2px}
+    .lk-dg-pages i{display:block;font-size:.42rem;color:#C86B4A;margin-bottom:8px}
+    .lk-dg-pages s{display:block;height:2.5px;background:rgba(26,26,26,.13);border-radius:2px;margin-bottom:5px;text-decoration:none}
+    .lk-dg-pages s:nth-of-type(3n){width:70%}
+    .lk-dg-pages s.m{width:30%;background:rgba(200,107,74,.55)}
   </style>
 </head>
 
@@ -97,10 +117,18 @@
                 <span style="font-size: 0.95rem; color: var(--muted);">60 минут · 35€</span>
             </a>
 
-            <!-- 2b. DIAGNÓSTICA (Blanco + Borde negro, como la clase) -->
-            <a href="/ru/diagnostika.html?utm_source=instagram&amp;utm_medium=bio&amp;utm_campaign=links" style="display: flex; flex-direction: column; background-color: white; color: var(--color-charcoal); border: 1px solid #1E1E1E; padding: 1.5rem; border-radius: var(--radius); text-decoration: none; box-shadow: 0 4px 15px rgba(0,0,0,0.02); transition: transform 0.3s ease;">
-                <span style="font-family: var(--font-header); font-size: 1.3rem; margin-bottom: 0.2rem;">Диагностика речи · 59 €</span>
-                <span style="font-size: 0.9rem; color: var(--muted); line-height: 1.5;">Персональный разбор вашего испанского по аудиозаписи с детальным отчётом для устранения системных ошибок</span>
+            <!-- 2b. DIAGNÓSTICA (bloque oscuro con el informe en miniatura) -->
+            <a href="/ru/diagnostika.html?utm_source=instagram&amp;utm_medium=bio&amp;utm_campaign=links" class="lk-dg">
+                <span class="lk-dg-txt">
+                    <span class="lk-dg-k">Аудиоразбор и&nbsp;отчёт</span>
+                    <span class="lk-dg-t">Диагностика вашей <em>испанской</em> речи</span>
+                    <span class="lk-dg-p">Персональный разбор по аудиозаписи: произношение, грамматика, лексика. Детальный письменный отчёт для устранения системных ошибок</span>
+                    <span class="lk-dg-foot"><span class="lk-dg-more">Подробнее</span><span class="lk-dg-price">59&nbsp;€ · число разборов в&nbsp;месяц ограничено</span></span>
+                </span>
+                <span class="lk-dg-pages" aria-hidden="true">
+                    <span></span><span></span>
+                    <span><b>Отчёт</b><i>Диагностика речи</i><s class="m"></s><s></s><s></s><s></s><s class="m"></s><s></s><s></s><s></s><s></s></span>
+                </span>
             </a>
 
             <!-- 3. MATERIALES (Transparente + Borde presente pero suave) -->
