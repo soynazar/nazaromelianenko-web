@@ -4,7 +4,7 @@
 (function(){
   var API='https://chwbvfyyorfjyttbwtad.supabase.co/rest/v1/rpc/opiniones_publicas';
   var KEY='sb_publishable_pG-IU-4E8rppZlhSt5I7bA_soRU3wOq';
-  var NOTA='Все отзывы – от реальных учеников и читателей. Публикуются с их согласия, без изменений, кроме сокращений.';
+  var NOTA='Все отзывы – от реальных учеников и читателей. Публикуются с их согласия после проверки на спам и личные данные, без изменений, кроме сокращений.';
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function estrellas(n){var s='';for(var i=1;i<=5;i++){s+='<span style="color:'+(i<=n?'#BF653F':'#D8D2CB')+'">★</span>';}return s;}
   function texto(o){return o.cambio||o.antes||o.recomendaria;}

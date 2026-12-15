@@ -84,7 +84,7 @@
       </fieldset>
       <button class="send" id="b" type="submit">Отправить отзыв</button>
       <p class="err" id="e"></p>
-      <p class="note">Отзывы публикуются только с вашего согласия, без изменений, кроме сокращений.</p>
+      <p class="note">Отзывы публикуются только с вашего согласия, после проверки преподавателем, без изменений, кроме сокращений.</p>
     </form>
   </div>
   <div class="done" id="d">
@@ -162,7 +162,7 @@
     if(pm&&pm.value==='nombre'&&!v('n')){e.textContent='Чтобы опубликовать отзыв с именем, укажите подпись.';return;}
     e.textContent='';bt.disabled=true;
     send({p_antes:a||null,p_cambio:c||null,p_recomendaria:rc||null,p_firma:v('n')||null,p_permiso:pm?pm.value:'no'})
-      .then(function(){m.style.display='none';sv.style.display='none';document.getElementById('lead').style.display='none';document.getElementById('d').style.display='block';})
+      .then(function(){fetch('https://chwbvfyyorfjyttbwtad.supabase.co/functions/v1/opiniones',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'aviso',sesion:sesion,producto:prod})}).catch(function(){});m.style.display='none';sv.style.display='none';document.getElementById('lead').style.display='none';document.getElementById('d').style.display='block';})
       .catch(function(){bt.disabled=false;e.textContent='Не удалось отправить. Попробуйте ещё раз.';});
   });
 })();
