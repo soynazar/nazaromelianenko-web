@@ -67,13 +67,13 @@
 
   <div class="more" id="m">
     <form id="f" novalidate>
-      <label class="f" for="q1">Что вас беспокоило до этого? <span class="opt">– по желанию</span></label>
+      <label class="f" for="q1" id="l1"></label>
       <textarea class="s" id="q1" maxlength="2000" placeholder="С чем вы пришли, что мешало…"></textarea>
-      <label class="f" for="q2">Что изменилось? <span class="opt">– по желанию</span></label>
+      <label class="f" for="q2" id="l2"></label>
       <textarea class="s" id="q2" maxlength="2000" placeholder="Что стало понятнее, что начало получаться…"></textarea>
-      <label class="f" for="q3">Кому бы вы это порекомендовали? <span class="opt">– по желанию</span></label>
+      <label class="f" for="q3" id="l3"></label>
       <textarea class="s" id="q3" maxlength="1000" placeholder="Например: тем, кто давно учит язык и боится говорить"></textarea>
-      <label class="f" for="n">Подпись <span class="opt">– по желанию</span></label>
+      <label class="f" for="n">Подпись</label>
       <input id="n" type="text" maxlength="120" autocomplete="name" placeholder="Имя и фамилия">
       <fieldset class="perm">
         <legend>Можно ли опубликовать отзыв на сайте?</legend>
@@ -104,6 +104,20 @@
   var prod=q.get('p');if(!NOMBRES[prod])prod=DEFECTO;
   var canal=(q.get('c')||'web').slice(0,60);
   document.getElementById('h').innerHTML='Как вам <em>'+NOMBRES[prod]+'?</em>';
+  var R='Какие результаты вы замечаете?',C='Что стало для вас понятнее?';
+  var PREG={
+    clases:['С каким запросом вы пришли на занятия?',R,'Кому бы вы порекомендовали эти занятия?'],
+    diagnostica:['С каким запросом вы заказали разбор?',R,'Кому бы вы порекомендовали этот разбор?'],
+    libro:['Что вам хотелось понять, когда вы взялись за книгу?',C,'Кому бы вы порекомендовали эту книгу?'],
+    prologo:['Чего вы ждёте от книги?','Что в прологе отозвалось больше всего?','Кому бы вы порекомендовали эту книгу?'],
+    praktikum:['Что вызывало сложности до работы с Практикумом?',R,'Кому бы вы порекомендовали Практикум?'],
+    material:['Что вызывало сложности до этого материала?',C,'Кому бы вы порекомендовали этот материал?'],
+    katalanskiy:['Зачем вам каталанский?',C,'Кому бы вы порекомендовали этот материал?'],
+    cuadernos:['Что вам хотелось получить от Cuadernos?',C,'Кому бы вы порекомендовали Cuadernos?'],
+    programa:['С каким запросом вы пришли на программу?',R,'Кому бы вы порекомендовали эту программу?'],
+    curso:['С каким запросом вы начали курс?',R,'Кому бы вы порекомендовали этот курс?']
+  };
+  ['l1','l2','l3'].forEach(function(id,i){document.getElementById(id).textContent=PREG[prod][i];});
   var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.86 6.35.74-4.7 4.37 1.24 6.29L12 16.9l-5.64 3.16 1.24-6.29-4.7-4.37 6.35-.74z"/></svg>';
   var s=document.getElementById('s'),sv=document.getElementById('sv'),m=document.getElementById('m');
   var sesion=null,nota=0;
