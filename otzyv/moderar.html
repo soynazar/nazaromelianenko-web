@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Moderar opinión</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="/images/favicon/apple-touch-icon.png">
+  <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#F4F1ED;color:#2B2723;font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
+    main{max-width:520px;margin:0 auto;padding:4.5rem 1.6rem 4rem}
+    .logo{display:block;width:54px;margin:0 auto 3.2rem;opacity:.9}
+    .kicker{font-size:.68rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#BF653F;margin:0 0 1.1rem}
+    h1{font-family:'Cormorant Garamond',Garamond,serif;font-weight:600;font-size:2.7rem;line-height:1.02;margin:0 0 .9rem;letter-spacing:-.01em}
+    h1 em{font-style:italic;font-weight:500;color:#BF653F}
+    .rule{width:72px;border-top:1px solid #BF653F;margin:0 0 1.8rem}
+    p{font-size:.95rem;line-height:1.65;margin:0 0 1.1rem;color:#3A3430}
+    .stars{display:flex;gap:.55rem;margin:.4rem 0 .5rem}
+    .stars button{all:unset;cursor:pointer;line-height:0;padding:.15rem;border-radius:2px;-webkit-tap-highlight-color:transparent}
+    .stars button:focus-visible{outline:1px solid #BF653F;outline-offset:3px}
+    .stars svg{width:38px;height:38px;display:block}
+    .stars path{fill:transparent;stroke:#BF653F;stroke-width:1.1;transition:fill .2s}
+    .stars button.on path{fill:#BF653F}
+    .saved{font-size:.78rem;letter-spacing:.04em;color:#8C8278;min-height:1.2rem;margin:0 0 2.2rem}
+    .more{border-top:1px solid rgba(43,39,35,.14);padding-top:1.8rem;display:none}
+    label.f{display:block;font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#6A6159;margin:0 0 .5rem}
+    .opt{font-weight:400;letter-spacing:.04em;text-transform:none;color:#8C8278}
+    textarea,input[type=text]{width:100%;font:inherit;font-size:1rem;padding:.9rem 1rem;border:1px solid #2B2723;border-radius:2px;background:#FBF9F6;color:#2B2723;outline:none;margin:0 0 1.3rem}
+    textarea{min-height:8.5rem;resize:vertical;line-height:1.55;font-family:'Cormorant Garamond',Garamond,serif;font-size:1.15rem}
+    textarea:focus,input[type=text]:focus{border-color:#BF653F}
+    .consent{display:flex;gap:.7rem;align-items:flex-start;font-size:.78rem;line-height:1.5;color:#6A6159;margin:0 0 1.4rem}
+    .consent input{margin-top:.2rem;accent-color:#BF653F}
+    .send{width:100%;font:inherit;font-size:.74rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding:1.05rem;border:1px solid #2B2723;background:#2B2723;color:#F4F1ED;border-radius:2px;cursor:pointer;transition:background .25s,color .25s}
+    .send:hover{background:transparent;color:#2B2723}
+    .send[disabled]{opacity:.5;cursor:default}
+    .err{font-size:.8rem;color:#A04030;min-height:1.2rem;margin:.7rem 0 0}
+    .done{display:none;border-top:1px solid #BF653F;padding-top:1.4rem}
+    .done p:first-child{font-family:'Cormorant Garamond',serif;font-size:1.5rem;line-height:1.2;color:#2B2723}
+    footer{text-align:center;font-size:.72rem;color:#8C8278;margin-top:4rem;letter-spacing:.04em}
+    footer a{color:inherit;text-decoration:none}
+    .q{margin:0 0 .2rem}
+    .perm{border:0;margin:0 0 1.4rem;padding:0}
+    .perm legend{font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#6A6159;margin:0 0 .7rem;padding:0}
+    .perm label{display:flex;gap:.7rem;align-items:center;font-size:.9rem;color:#3A3430;margin:0 0 .55rem;cursor:pointer}
+    .perm input{accent-color:#BF653F;margin:0}
+    .note{font-size:.74rem;line-height:1.5;color:#8C8278;margin:.9rem 0 0}
+    textarea.s{min-height:5.2rem}
+    .op{border-top:1px solid #BF653F;padding-top:1.4rem;margin:0 0 1.6rem}
+    .op .st{color:#BF653F;font-size:1.3rem;letter-spacing:.2em;margin:0 0 1rem}
+    .op h3{font-size:.68rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#8C8278;margin:1rem 0 .3rem}
+    .op p{font-family:'Cormorant Garamond',Garamond,serif;font-size:1.2rem;line-height:1.45;margin:0}
+    .meta{font-size:.8rem;color:#6A6159;margin:1.2rem 0 0}
+    a.sw{color:#BF653F;font-size:.85rem}
+  </style>
+</head>
+<body>
+<main>
+  <a href="/ru/index.html"><img class="logo" src="/images/logo.png" alt="Nazar Omelianenko"></a>
+  <h1 id="h">Cargando…</h1>
+  <div class="rule"></div>
+  <div id="c"></div>
+  <button class="send" id="b" type="button" style="display:none"></button>
+  <p class="err" id="e"></p>
+  <p id="r"></p>
+</main>
+<script>
+(function(){
+  var F='https://chwbvfyyorfjyttbwtad.supabase.co/functions/v1/opiniones';
+  var q=new URLSearchParams(location.search),a=q.get('a'),id=q.get('id'),t=q.get('t');
+  var h=document.getElementById('h'),c=document.getElementById('c'),b=document.getElementById('b'),e=document.getElementById('e'),r=document.getElementById('r');
+  function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(k){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[k];});}
+  var PERM={nombre:'con su nombre',iniciales:'con iniciales',anonimo:'anónima',no:'NO quiere que se publique'};
+  function url(acc,tok){return F+'?a='+encodeURIComponent(acc)+'&id='+encodeURIComponent(id)+'&t='+encodeURIComponent(tok);}
+  function cargar(acc,tok){
+    a=acc;t=tok;e.textContent='';r.textContent='';
+    fetch(url(a,t)).then(function(x){return x.json();}).then(function(j){
+      if(!j.ok){h.textContent='Enlace no válido';b.style.display='none';return;}
+      var o=j.opinion,s='';for(var i=1;i<=5;i++)s+=i<=o.estrellas?'★':'☆';
+      var f=function(tt,v){return v?'<h3>'+tt+'</h3><p>'+esc(v)+'</p>':'';};
+      c.innerHTML='<div class="op"><div class="st">'+s+'</div>'+f('Qué buscaba',o.antes)+f('Qué cambió',o.cambio)+f('A quién la recomienda',o.recomendaria)+
+        '<p class="meta">'+esc(o.producto)+' · Firma: '+esc(o.firma||'—')+' · Permiso: '+esc(PERM[o.permiso]||o.permiso)+' · Ahora: '+(o.aprobada?'publicada':'no publicada')+'</p></div>';
+      h.textContent=a==='aprobar'?'¿Publicar esta opinión?':'¿Retirar esta opinión de la web?';
+      b.textContent=a==='aprobar'?'Publicar':'Retirar';
+      b.style.display=(a==='aprobar'&&o.permiso==='no')?'none':'block';b.disabled=false;
+      if(a==='aprobar'&&o.permiso==='no')r.textContent='El cliente no dio permiso para publicarla.';
+    }).catch(function(){h.textContent='No se pudo cargar';});
+  }
+  b.addEventListener('click',function(){
+    b.disabled=true;e.textContent='';
+    fetch(url(a,t),{method:'POST'}).then(function(x){return x.json();}).then(function(j){
+      if(!j.ok){b.disabled=false;e.textContent='No se pudo guardar.';return;}
+      h.textContent=j.aprobada?'Publicada':'Retirada';b.style.display='none';
+      r.innerHTML=(j.aprobada?'Ya aparece en la web. ':'Ya no aparece en la web. ')+'<a class="sw" href="#" id="sw">'+(j.aprobada?'Retirarla':'Volver a publicarla')+'</a>';
+      document.getElementById('sw').addEventListener('click',function(ev){ev.preventDefault();cargar(j.contrario.a,j.contrario.t);});
+    }).catch(function(){b.disabled=false;e.textContent='No se pudo guardar.';});
+  });
+  if(!id||!t||(a!=='aprobar'&&a!=='retirar')){h.textContent='Enlace no válido';}else{cargar(a,t);}
+})();
+</script>
+</body>
+</html>
