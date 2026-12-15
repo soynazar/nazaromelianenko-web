@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <title>«По ту сторону правил» – ваша оценка</title>
+  <title>Ваш отзыв</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,51 +45,75 @@
     .done p:first-child{font-family:'Cormorant Garamond',serif;font-size:1.5rem;line-height:1.2;color:#2B2723}
     footer{text-align:center;font-size:.72rem;color:#8C8278;margin-top:4rem;letter-spacing:.04em}
     footer a{color:inherit;text-decoration:none}
+    .q{margin:0 0 .2rem}
+    .perm{border:0;margin:0 0 1.4rem;padding:0}
+    .perm legend{font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#6A6159;margin:0 0 .7rem;padding:0}
+    .perm label{display:flex;gap:.7rem;align-items:center;font-size:.9rem;color:#3A3430;margin:0 0 .55rem;cursor:pointer}
+    .perm input{accent-color:#BF653F;margin:0}
+    .note{font-size:.74rem;line-height:1.5;color:#8C8278;margin:.9rem 0 0}
+    textarea.s{min-height:5.2rem}
   </style>
 </head>
 <body>
 <main>
   <a href="/ru/index.html"><img class="logo" src="/images/logo.png" alt="Nazar Omelianenko"></a>
 
-  <h1 id="h">Как вам <em>книга?</em></h1>
+  <h1 id="h">Как вам <em>…</em></h1>
   <div class="rule"></div>
-  <p id="lead">Оцените его в один клик.</p>
+  <p id="lead">Оцените в один клик.</p>
 
   <div class="stars" id="s" role="radiogroup" aria-label="Оценка от одной до пяти звёзд"></div>
   <p class="saved" id="sv"></p>
 
   <div class="more" id="m">
     <form id="f" novalidate>
-      <label class="f" for="t">Несколько слов <span class="opt">– по желанию</span></label>
-      <textarea id="t" maxlength="3000" placeholder="Что отозвалось, что удивило, какой вопрос остался…"></textarea>
+      <label class="f" for="q1">Что вас беспокоило до этого? <span class="opt">– по желанию</span></label>
+      <textarea class="s" id="q1" maxlength="2000" placeholder="С чем вы пришли, что мешало…"></textarea>
+      <label class="f" for="q2">Что изменилось? <span class="opt">– по желанию</span></label>
+      <textarea class="s" id="q2" maxlength="2000" placeholder="Что стало понятнее, что начало получаться…"></textarea>
+      <label class="f" for="q3">Кому бы вы это порекомендовали? <span class="opt">– по желанию</span></label>
+      <textarea class="s" id="q3" maxlength="1000" placeholder="Например: тем, кто давно учит язык и боится говорить"></textarea>
       <label class="f" for="n">Подпись <span class="opt">– по желанию</span></label>
-      <input id="n" type="text" maxlength="120" autocomplete="name" placeholder="Имя или инициалы">
-      <label class="consent"><input id="p" type="checkbox"><span>Отзыв можно опубликовать с этой подписью.</span></label>
+      <input id="n" type="text" maxlength="120" autocomplete="name" placeholder="Имя и фамилия">
+      <fieldset class="perm">
+        <legend>Можно ли опубликовать отзыв на сайте?</legend>
+        <label><input type="radio" name="p" value="nombre"> Да, с моим именем</label>
+        <label><input type="radio" name="p" value="iniciales"> Да, только с инициалами</label>
+        <label><input type="radio" name="p" value="anonimo"> Да, анонимно</label>
+        <label><input type="radio" name="p" value="no"> Нет, только для преподавателя</label>
+      </fieldset>
       <button class="send" id="b" type="submit">Отправить отзыв</button>
       <p class="err" id="e"></p>
+      <p class="note">Отзывы публикуются только с вашего согласия, без изменений, кроме сокращений.</p>
     </form>
   </div>
   <div class="done" id="d">
     <p>Ваш отзыв сохранён.</p>
-    <p>До встречи <em>По ту сторону правил</em>.</p>
+    <p>Спасибо, что нашли время.</p>
   </div>
 
   <footer>© Nazar Omelianenko · <a href="https://www.nazaromelianenko.com">nazaromelianenko.com</a></footer>
 </main>
 <script>
 (function(){
-  var API='https://chwbvfyyorfjyttbwtad.supabase.co/rest/v1/rpc/valorar_libro';
+  var DEFECTO='libro';
+  var API='https://chwbvfyyorfjyttbwtad.supabase.co/rest/v1/rpc/dejar_opinion';
   var KEY='sb_publishable_pG-IU-4E8rppZlhSt5I7bA_soRU3wOq';
+  var NOMBRES={libro:'книга',prologo:'пролог',praktikum:'Практикум',diagnostica:'разбор',clases:'занятия',material:'материал',cuadernos:'Cuadernos',katalanskiy:'введение в каталанский',programa:'программа',curso:'курс'};
+  var q=new URLSearchParams(location.search);
+  var prod=q.get('p');if(!NOMBRES[prod])prod=DEFECTO;
+  var canal=(q.get('c')||'web').slice(0,60);
+  document.getElementById('h').innerHTML='Как вам <em>'+NOMBRES[prod]+'?</em>';
   var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.86 6.35.74-4.7 4.37 1.24 6.29L12 16.9l-5.64 3.16 1.24-6.29-4.7-4.37 6.35-.74z"/></svg>';
   var s=document.getElementById('s'),sv=document.getElementById('sv'),m=document.getElementById('m');
   var sesion=null,nota=0;
-  try{sesion=localStorage.getItem('otzyv_kniga_sesion');}catch(_){}
+  try{sesion=localStorage.getItem('otzyv_sesion');}catch(_){}
   if(!sesion){
     sesion=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c=='x'?r:(r&3|8)).toString(16);});
-    try{localStorage.setItem('otzyv_kniga_sesion',sesion);}catch(_){}
+    try{localStorage.setItem('otzyv_sesion',sesion);}catch(_){}
   }
   function send(extra){
-    var body={p_sesion:sesion,p_estrellas:nota,p_fuente:'libro'};
+    var body={p_sesion:sesion,p_producto:prod,p_estrellas:nota,p_canal:canal};
     for(var k in extra){body[k]=extra[k];}
     return fetch(API,{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})
       .then(function(r){if(!r.ok)throw new Error(r.status);});
@@ -103,7 +127,7 @@
     send({}).then(function(){
       sv.textContent='Оценка сохранена. Спасибо.';
       document.getElementById('h').innerHTML='Спасибо<br><em>за оценку</em>';
-      document.getElementById('lead').textContent='Если есть желание, поделитесь впечатлениями.';
+      document.getElementById('lead').textContent='Если есть желание, ответьте на три коротких вопроса.';
       m.style.display='block';
     }).catch(function(){sv.textContent='Не удалось сохранить. Попробуйте ещё раз.';});
   }
@@ -113,14 +137,17 @@
     (function(v){b.addEventListener('click',function(){rate(v);});})(i);
     s.appendChild(b);
   }
-  var r=parseInt(new URLSearchParams(location.search).get('r'),10);
+  var r=parseInt(q.get('r'),10);
   if(r>=1&&r<=5){rate(r);}
   document.getElementById('f').addEventListener('submit',function(ev){
     ev.preventDefault();
-    var t=document.getElementById('t').value.trim(),e=document.getElementById('e'),bt=document.getElementById('b');
-    if(!t){e.textContent='Напишите хотя бы пару слов\u00a0– или просто закройте страницу: оценка уже сохранена.';return;}
+    var v=function(id){return document.getElementById(id).value.trim();};
+    var a=v('q1'),c=v('q2'),rc=v('q3'),e=document.getElementById('e'),bt=document.getElementById('b');
+    var pm=document.querySelector('input[name=p]:checked');
+    if(!a&&!c&&!rc){e.textContent='Напишите хотя бы пару слов – или просто закройте страницу: оценка уже сохранена.';return;}
+    if(pm&&pm.value==='nombre'&&!v('n')){e.textContent='Чтобы опубликовать отзыв с именем, укажите подпись.';return;}
     e.textContent='';bt.disabled=true;
-    send({p_texto:t,p_nombre:document.getElementById('n').value.trim()||null,p_publicar:document.getElementById('p').checked})
+    send({p_antes:a||null,p_cambio:c||null,p_recomendaria:rc||null,p_firma:v('n')||null,p_permiso:pm?pm.value:'no'})
       .then(function(){m.style.display='none';sv.style.display='none';document.getElementById('lead').style.display='none';document.getElementById('d').style.display='block';})
       .catch(function(){bt.disabled=false;e.textContent='Не удалось отправить. Попробуйте ещё раз.';});
   });
