@@ -1,6 +1,16 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "destination": "/ru/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "destination": "/ru/index.html",
+      "permanent": false
+    },
+    {
       "source": "/links.html",
       "destination": "/links",
       "permanent": true
