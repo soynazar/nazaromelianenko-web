@@ -641,3 +641,10 @@ textarea.form-line { resize: vertical; min-height: 100px; line-height: 1.6; }
     .bk-rev-grid { grid-template-columns: 1fr; row-gap: 2.5rem; }
     .bk-rev-score { margin-bottom: 2.5rem; }
 }
+
+/* Tarjetas de producto: aire y botones de Gumroad (dic 2026) */
+.product-badge.premium-badge { margin-bottom: 0.9rem; }
+.product-footer { gap: 1rem; }
+.product-footer > span { white-space: nowrap; }
+.gumroad-button.solid { white-space: nowrap !important; }
+.gumroad-button > * { display: none !important; }
