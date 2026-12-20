@@ -390,6 +390,7 @@ a.mchip{text-decoration:none}a.mchip:hover{border-color:var(--terra);cursor:poin
 <div class="overlay" id="ovAbono"><div class="modal">
   <button class="x" onclick="closeOv('ovAbono')">✕</button>
   <h2>Pago de abono</h2>
+  <div id="abonoStripeNota" style="display:none;margin:10px 0 12px;padding:10px 14px;border-radius:10px;background:#eaf4ee;border:1px solid #c5dfcf;font-size:13px;color:#245c3b"></div>
   <form onsubmit="saveAbono(event)">
     <div class="frow">
       <div><label>Fecha</label><input type="date" id="bFecha" required></div>
@@ -688,7 +689,8 @@ function renderSidebar(){
 
 function avisoCobroSinBono(a){
   const x=cobroSinBonoDe(a.id); if(!x.length) return '';
-  return `<div class="aviso-bono"><b>Stripe cobró un bono y no hay bono creado</b> (${x.map(i=>eur(i.imp)+' € el '+fmtD(i.dia)).join(', ')}). Créalo con «Pago de abono».</div>`;
+  return x.map(i=>`<div class="aviso-bono" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px"><b>Stripe cobró un bono y no hay bono creado</b> (${eur(i.imp)} € el ${fmtD(i.dia)}).</span>
+    <button class="btn btn-terra" style="padding:6px 14px;font-size:13px" onclick="abonoDesdeStripe(${i.ev.id})">Crear bono de ${eur(i.imp)} €</button></div>`).join('');
 }
 function avisoBono(a){
   const x=abonoSinBonoDe(a.id); if(!x.length) return '';
@@ -908,7 +910,18 @@ function conciliarBonos(){
   const porEmail=new Map(EMAILS.map(e=>[String(e.email||'').toLowerCase().trim(),e.alumno_id]));
   const evs=SIS.eventos.filter(x=>x.clasificacion==='abono'&&x.estado!=='ignorado').slice().sort((x,y)=>String(x.recibido_en).localeCompare(String(y.recibido_en)));
   const porBono=new Map(), sinBono=[], sinAlumno=[], usados=new Set();
+  // 1.º cruce exacto: un pago ya guardado con el identificador del cobro de Stripe
+  const bonoDePi=new Map(D.pagos.filter(p=>p.stripe_payment_intent_id&&p.bono_id).map(p=>[p.stripe_payment_intent_id,p.bono_id]));
+  const exactos=new Set();
   for(const e of evs){
+    const bid=e.payment_intent_id&&bonoDePi.get(e.payment_intent_id);
+    if(bid&&D.bonos.some(b=>b.id===bid)&&!usados.has(bid)){
+      usados.add(bid); exactos.add(e.id);
+      porBono.set(bid,{ev:e,dia:diaDe(e.recibido_en),imp:Number(e.importe_eur||0),al:D.bonos.find(b=>b.id===bid).alumno_id});
+    }
+  }
+  for(const e of evs){
+    if(exactos.has(e.id)) continue;
     const dia=diaDe(e.recibido_en), imp=Number(e.importe_eur||0);
     const al=porEmail.get(String(e.email_pagador||'').toLowerCase().trim())||e.alumno_id_propuesto||null;
     const info={ev:e,dia,imp,al};
@@ -1515,15 +1528,31 @@ async function unmarkPagada(id){
 }
 
 /* abonos */
+let ABONO_STRIPE=null, _guardandoAbono=false;   // cobro de Stripe que se está registrando (si viene del aviso)
 function openAbono(){
+  ABONO_STRIPE=null; document.getElementById('abonoStripeNota').style.display='none';
   fillSelect('bMetodo',METODOS_PAGO);
   bMetodo.value='stripe';   // los abonos se cobran casi siempre por Stripe
   bFecha.value=new Date().toISOString().slice(0,10);
   bClases.value=4;bPrecio.value=130;bRef.value='';   // abono estándar: 4 clases, 130 €
   openOv('ovAbono');
 }
+function abonoDesdeStripe(evId){
+  const c=conciliarBonos(); const i=c&&c.sinBono.find(x=>x.ev.id===evId); if(!i) return toast('Ese cobro ya no está pendiente');
+  if(!i.ev.payment_intent_id) return toast('Ese aviso no trae identificador de cobro: usa «Pago de abono»');
+  alumnoSel=i.al; openAbono();
+  bFecha.value=i.dia; bPrecio.value=i.imp; bClases.value=4; bMetodo.value='stripe';
+  ABONO_STRIPE={pi:i.ev.payment_intent_id,evId};
+  const n=document.getElementById('abonoStripeNota');
+  n.textContent='Cobro de Stripe de '+eur(i.imp)+' € del '+fmtD(i.dia)+'. Revisa los datos y pulsa «Registrar abono»: se guardará junto al identificador del cobro, así no puede registrarse dos veces.';
+  n.style.display='block';
+}
 async function saveAbono(e){
   e.preventDefault();
+  if(_guardandoAbono) return; _guardandoAbono=true;
+  try{ await _saveAbono(); } finally{ _guardandoAbono=false; }
+}
+async function _saveAbono(){
   const{data:bono,error:e1}=await sb.from('bonos').insert({
     alumno_id:alumnoSel,fecha_compra:bFecha.value,precio:+bPrecio.value,
     clases_totales:+bClases.value,origen:bMetodo.value,estado:'activo' // origen = método (enum válido)
@@ -1531,9 +1560,13 @@ async function saveAbono(e){
   if(e1)return toast('Error bono: '+e1.message);
   const{error:e2}=await sb.from('pagos').insert({
     alumno_id:alumnoSel,bono_id:bono.id,fecha:bFecha.value,
-    importe:+bPrecio.value,metodo:bMetodo.value,referencia:bRef.value||null,conciliado:false
+    importe:+bPrecio.value,metodo:bMetodo.value,referencia:bRef.value||null,conciliado:false,
+    stripe_payment_intent_id:ABONO_STRIPE?ABONO_STRIPE.pi:null
   });
-  if(e2)return toast('Error pago: '+e2.message);
+  if(e2){
+    await sb.from('bonos').delete().eq('id',bono.id);   // sin pago no se deja un bono suelto
+    return toast(e2.code==='23505'?'Ese cobro de Stripe ya estaba registrado. No se ha creado nada.':'Error pago: '+e2.message+'. No se ha creado nada.');
+  }
   if(document.getElementById('bAplicar').checked){
     const sin=clasesDe(alumnoSel).filter(c=>c.bono_id==null&&consumeHueco(c)&&!isPagada(c))
       .sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,+bClases.value);
