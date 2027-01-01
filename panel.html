@@ -672,8 +672,11 @@ const abonoSinBono=c=>c.modo==='calendly_abono' && c.bono_id==null && (c.precio=
 const abonoSinBonoDe=id=>D.clases.filter(c=>c.alumno_id===id && abonoSinBono(c));
 /* ---- Plazas del abono (solo cálculo; no guarda nada) ----
    plazas libres = clases compradas (bonos activos) - consumidas - reservadas con bono.
-   Las reservas futuras sin bono ni precio propio ni pago se reparten por fecha entre las plazas libres;
-   las que sobran quedan «sin plaza». Solo aplica a alumnos que tienen algún bono.
+   Las reservas futuras sin bono ni precio propio ni pago se reparten por fecha entre las plazas libres
+   (cuentan también las programadas a mano); las que sobran quedan «sin plaza», pero SOLO SE AVISA de las que
+   vienen de Calendly (modo calendly_abono): lo que se programa a mano en Google Calendar es decisión del
+   profesor y no enciende luces (alumnos con clases semanales que pagan por bloques).
+   Solo aplica a alumnos que tienen algún bono.
    Se descuentan los cobros de Stripe de clases sueltas pagadas por adelantado y aún sin usar. */
 const diaDeIso=iso=>{const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const reservaSinBono=c=>(c.estado==='programada'||c.estado==='por_rellenar') && c.bono_id==null && c.precio==null
@@ -709,14 +712,15 @@ function plazasDe(id){
     .sort((x,y)=>x.fecha.localeCompare(y.fecha)||String(x.hora||'').localeCompare(String(y.hora||'')));
   const prepag=cobrosSueltosLibres(id);
   const exceso=Math.max(0,pend.length-Math.max(libres,0)-prepag);
-  return {tiene:true,comprado,usadas,reservadas,libres,pend,prepag,exceso,sinCubrir:exceso?pend.slice(pend.length-exceso):[]};
+  const sobran=exceso?pend.slice(pend.length-exceso):[];
+  return {tiene:true,comprado,usadas,reservadas,libres,pend,prepag,exceso,sobran,sinCubrir:sobran.filter(c=>c.modo==='calendly_abono')};
 }
 const sinPlaza=c=>plazasDe(c.alumno_id).sinCubrir.some(x=>x.id===c.id);
 function avisoPlazas(a){
   const p=plazasDe(a.id); if(!p.sinCubrir.length) return '';
   const n=p.sinCubrir.length, f=p.sinCubrir.map(c=>fmtD(c.fecha));
   const lista=f.length>8?f.slice(0,8).join(', ')+'…':f.join(', ');
-  return `<div class="aviso-bono"><b>${n} clase${n>1?'s':''} reservada${n>1?'s':''} sin plaza de abono</b> (${lista}). `
+  return `<div class="aviso-bono"><b>${n} clase${n>1?'s':''} reservada${n>1?'s':''} por Calendly sin plaza de abono</b> (${lista}). `
     +`Plazas: compradas ${p.comprado} · usadas ${p.usadas} · reservadas ${p.reservadas}${p.prepag?` · sueltas ya pagadas ${p.prepag}`:''} · libres ${p.libres}. `
     +`Si son clases sueltas pagadas aparte, registra su pago; si ha pagado otro abono, créalo.</div>`;
 }
@@ -1446,6 +1450,11 @@ function semBono(a){
   }
   return `<button class="icobtn sb ${cl}" title="${escH(tx)}" onclick="openBonos()"><span class="sb-dot"></span>bonos (${bs.length})</button>`;
 }
+function notaAMano(a){   // sin alarma: clases programadas a mano por encima de lo pagado
+  const q=plazasDe(a.id);
+  return (q.tiene&&q.sobran.length&&!q.sinCubrir.length)
+    ? ' · <span style="color:var(--muted2)" title="Clases programadas a mano por encima de lo pagado: normal si este alumno paga por bloques">'+q.sobran.length+' a mano por encima de lo pagado</span>' : '';
+}
 function bonoLinea(a){
   const bs=bonosDe(a.id); if(!bs.length) return '';
   const cur=bonoConSaldo(a.id);
@@ -1453,9 +1462,10 @@ function bonoLinea(a){
   const link=semBono(a);
   if(cur){
     const u=bonoUso(cur);
-    return `<div class="bonoline">Bono en curso · comprado el <span class="mono">${fmtDY(cur.fecha_compra)}</span> · <span class="mono">${eur(cur.precio)} €</span> · <span class="mono">${u.usadas} de ${cur.clases_totales}</span> usadas${enCurso>1?` · ${enCurso-1} más en cola`:''}${(()=>{const l=plazasDe(a.id).libres;return l===undefined?'':' · plazas libres <b'+(l<0?' style="color:#a63a25"':'')+'>'+l+'</b>'})()}${(()=>{const r=saldoBono(a.id).restantes;return r===1?' · <b style="color:#9a5f12">queda 1 clase: renovar pronto</b>':''})()} ${link}</div>`;
+    return `<div class="bonoline">Bono en curso · comprado el <span class="mono">${fmtDY(cur.fecha_compra)}</span> · <span class="mono">${eur(cur.precio)} €</span> · <span class="mono">${u.usadas} de ${cur.clases_totales}</span> usadas${enCurso>1?` · ${enCurso-1} más en cola`:''}${(()=>{const l=plazasDe(a.id).libres;if(l===undefined) return '';
+    return ' · plazas libres <b'+(l<0?' style="color:#a63a25"':'')+'>'+l+'</b>'+notaAMano(a)})()}${(()=>{const r=saldoBono(a.id).restantes;return r===1?' · <b style="color:#9a5f12">queda 1 clase: renovar pronto</b>':''})()} ${link}</div>`;
   }
-  return `<div class="bonoline">Sin bono en curso · el último se compró el <span class="mono">${fmtDY(bs[0].fecha_compra)}</span> ${link}</div>`;
+  return `<div class="bonoline">Sin bono en curso · el último se compró el <span class="mono">${fmtDY(bs[0].fecha_compra)}</span>${notaAMano(a)} ${link}</div>`;
 }
 function openBonos(){editBonoId=null;renderBonos();openOv('ovBonos')}
 function chipCobro(b){
@@ -1908,7 +1918,7 @@ async function computeSyncPlan(){
   const desde = new Date(now.getTime()-GCAL_PAST_DAYS*864e5); desde.setHours(0,0,0,0);
   const hasta = new Date(now.getTime()+GCAL_DAYS*864e5);
   const timeMin = desde.toISOString(), timeMax = hasta.toISOString();
-  const plan = { nuevas:[], movidas:[], enlazadas:[], sinAsignar:[], desaparecidas:[], ignoradas:0, omitidas:0, emailsAprender:[] };
+  const plan = { nuevas:[], movidas:[], enlazadas:[], reclasificadas:[], sinAsignar:[], desaparecidas:[], ignoradas:0, omitidas:0, emailsAprender:[] };
   const vistos = new Set();
   // Si falla la lectura de CUALQUIER calendario, gcalEvents lanza error y no se calcula nada:
   // así nunca se marcan desapariciones a partir de una lectura incompleta.
@@ -1930,6 +1940,10 @@ async function computeSyncPlan(){
         if(existing.estado==='programada' && (existing.fecha!==fecha || (existing.hora||'').slice(0,5)!==hora)){
           plan.movidas.push({ id:existing.id, fecha, hora, dur, titulo:ev.summary||'' });
         }
+        /* Clase futura guardada como manual cuyo evento demuestra que viene de Calendly (desde nov 2026 Calendly
+           escribe en el calendario principal): solo se corrige su modo, nada más, y solo si sigue programada. */
+        if(existing.estado==='programada' && existing.modo==='manual_gcal' && modo!=='manual_gcal')
+          plan.reclasificadas.push({ id:existing.id, modo, fecha, hora, titulo:ev.summary||'' });
         continue;
       }
       if(ign.has(gid) || (ev.recurringEventId && ign.has(ev.recurringEventId))){ plan.omitidas++; continue; }
@@ -1996,7 +2010,7 @@ async function syncCalendar(interactive){
     desaparecidas = plan.desaparecidas.slice();
     updateRevisarBadge();
     if(view==='revisar') render();
-    const nada = !plan.nuevas.length && !plan.movidas.length && !plan.enlazadas.length && !plan.sinAsignar.length && !plan.desaparecidas.length;
+    const nada = !plan.nuevas.length && !plan.movidas.length && !plan.enlazadas.length && !plan.reclasificadas.length && !plan.sinAsignar.length && !plan.desaparecidas.length;
     if(nada && !interactive) return;
     showSyncPlan(plan, nada);
   }catch(e){
@@ -2014,19 +2028,21 @@ function revLine(fecha,hora,who,txt){
 }
 function showSyncPlan(plan, nada){
   const body = document.getElementById('syncBody');
-  const total = plan.nuevas.length+plan.movidas.length+plan.enlazadas.length;
+  const total = plan.nuevas.length+plan.movidas.length+plan.enlazadas.length+plan.reclasificadas.length;
   const nRev = plan.sinAsignar.length+plan.desaparecidas.length;
   body.innerHTML =
     '<div class="stats" style="margin:6px 0 18px">'+
       '<div class="card"><div class="lb">Nuevas</div><div class="vl">'+plan.nuevas.length+'</div></div>'+
       '<div class="card"><div class="lb">Movidas</div><div class="vl">'+plan.movidas.length+'</div></div>'+
       '<div class="card"><div class="lb">Enlazadas</div><div class="vl">'+plan.enlazadas.length+'</div></div>'+
+      '<div class="card"><div class="lb">De Calendly</div><div class="vl">'+plan.reclasificadas.length+'</div></div>'+
       '<div class="card"><div class="lb">Sin asignar</div><div class="vl">'+plan.sinAsignar.length+'</div></div>'+
       '<div class="card"><div class="lb">Ya no están</div><div class="vl">'+plan.desaparecidas.length+'</div></div>'+
     '</div>'+
     (nada?'<div class="empty">Todo al día ✓</div>':'')+
     (plan.nuevas.length?'<div class="sect">Se crearán como programadas</div>'+plan.nuevas.map(n=>revLine(n.fecha,n.hora,(alumno(n.alumno_id)||{}).nombre||'?',n.titulo)).join(''):'')+
     (plan.movidas.length?'<div class="sect">Se actualizará su fecha/hora</div>'+plan.movidas.map(n=>revLine(n.fecha,n.hora,(alumno((D.clases.find(c=>c.id===n.id)||{}).alumno_id)||{}).nombre||'',n.titulo)).join(''):'')+
+    (plan.reclasificadas.length?'<div class="sect">Se marcarán como reservas de Calendly (solo cambia su origen)</div>'+plan.reclasificadas.map(n=>revLine(n.fecha,n.hora,(alumno((D.clases.find(c=>c.id===n.id)||{}).alumno_id)||{}).nombre||'',n.titulo)).join(''):'')+
     (plan.sinAsignar.length?'<div class="sect">Quedan en Revisar: sin asignar</div>'+plan.sinAsignar.map(n=>revLine(n.fecha,n.hora,'',n.titulo+(n.email?' · '+n.email:''))).join(''):'')+
     (plan.desaparecidas.length?'<div class="sect">Quedan en Revisar: ya no están en el calendario</div>'+plan.desaparecidas.map(n=>revLine(n.fecha,n.hora,(alumno(n.alumno_id)||{}).nombre||'?','no se toca hasta que decidas')).join(''):'')+
     (plan.omitidas?'<div style="color:var(--muted);font-size:13px;margin-top:14px">'+plan.omitidas+' evento(s) omitido(s) a propósito, no se muestran.</div>':'')+
@@ -2043,6 +2059,7 @@ async function doApplySync(){
     for(const n of plan.nuevas)   await sb.from('clases').insert({ alumno_id:n.alumno_id, fecha:n.fecha, hora:n.hora, duracion_min:n.dur, modo:n.modo, estado:'programada', gcal_event_id:n.gid, precio:PRECIO_MODO[n.modo]??null });
     for(const m of plan.movidas)  await sb.from('clases').update({ fecha:m.fecha, hora:m.hora, duracion_min:m.dur }).eq('id', m.id);
     for(const l of plan.enlazadas) await sb.from('clases').update({ gcal_event_id:l.gid }).eq('id', l.id);
+    for(const r of plan.reclasificadas) await sb.from('clases').update({ modo:r.modo }).eq('id', r.id);
     closeOv('ovSync');
     await refresh();
     updateRevisarBadge();
