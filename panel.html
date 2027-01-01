@@ -668,8 +668,58 @@ function sinApuntar(c){
 }
 /* Clase reservada como abono (Calendly) sin bono y sin precio propio */
 /* Resuelta = tiene bono, o se le puso precio propio (cobrada suelta). El SYNC la crea sin precio. */
-const abonoSinBono=c=>c.modo==='calendly_abono' && c.bono_id==null && (c.precio==null) && !esCancelada(c);
+const abonoSinBono=c=>c.modo==='calendly_abono' && c.bono_id==null && (c.precio==null) && consumeHueco(c);   // ya dada y sin bono; lo futuro lo cubren las plazas
 const abonoSinBonoDe=id=>D.clases.filter(c=>c.alumno_id===id && abonoSinBono(c));
+/* ---- Plazas del abono (solo cálculo; no guarda nada) ----
+   plazas libres = clases compradas (bonos activos) - consumidas - reservadas con bono.
+   Las reservas futuras sin bono ni precio propio ni pago se reparten por fecha entre las plazas libres;
+   las que sobran quedan «sin plaza». Solo aplica a alumnos que tienen algún bono.
+   Se descuentan los cobros de Stripe de clases sueltas pagadas por adelantado y aún sin usar. */
+const diaDeIso=iso=>{const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const reservaSinBono=c=>(c.estado==='programada'||c.estado==='por_rellenar') && c.bono_id==null && c.precio==null
+  && c.modo!=='calendly_suelta' && c.modo!=='calendly_exclusiva' && !pagoDeClase(c);
+let _lib={k:null,d:null,e:null,v:new Map()};
+function cobrosSueltosLibres(id){
+  if(!SIS||!SIS.listo||SIS.errEv) return 0;
+  if(!(_lib.k===SIS.eventos&&_lib.d===D&&_lib.e===EMAILS)){
+    const porEmail=new Map(EMAILS.map(e=>[String(e.email||'').toLowerCase().trim(),e.alumno_id]));
+    const usados=new Set(D.pagos.map(p=>p.stripe_payment_intent_id).filter(Boolean));
+    const reemb=new Set(SIS.eventos.filter(x=>x.clasificacion==='reembolso'&&x.payment_intent_id).map(x=>x.payment_intent_id));
+    const v=new Map();
+    for(const x of SIS.eventos){
+      if(!((x.clasificacion==='suelta'||x.clasificacion==='exclusiva')&&x.estado!=='ignorado'&&x.payment_intent_id
+        &&!usados.has(x.payment_intent_id)&&!reemb.has(x.payment_intent_id)&&diaDeIso(x.recibido_en)>=STRIPE_CORTE)) continue;
+      const al=porEmail.get(String(x.email_pagador||'').toLowerCase().trim())||x.alumno_id_propuesto; if(!al) continue;
+      v.set(al,(v.get(al)||0)+1);
+    }
+    _lib={k:SIS.eventos,d:D,e:EMAILS,v};
+  }
+  return _lib.v.get(id)||0;
+}
+function plazasDe(id){
+  const bs=D.bonos.filter(b=>b.alumno_id===id&&b.estado==='activo');
+  if(!bs.length) return {tiene:false,sinCubrir:[]};
+  const act=new Set(bs.map(b=>b.id));
+  const comprado=bs.reduce((t,b)=>t+Number(b.clases_totales),0);
+  const conBono=D.clases.filter(c=>c.alumno_id===id&&c.bono_id!=null&&act.has(c.bono_id));
+  const usadas=conBono.filter(consumeHueco).length;
+  const reservadas=conBono.filter(c=>c.estado==='programada'||c.estado==='por_rellenar').length;
+  const libres=comprado-usadas-reservadas;
+  const pend=D.clases.filter(c=>c.alumno_id===id&&reservaSinBono(c))
+    .sort((x,y)=>x.fecha.localeCompare(y.fecha)||String(x.hora||'').localeCompare(String(y.hora||'')));
+  const prepag=cobrosSueltosLibres(id);
+  const exceso=Math.max(0,pend.length-Math.max(libres,0)-prepag);
+  return {tiene:true,comprado,usadas,reservadas,libres,pend,prepag,exceso,sinCubrir:exceso?pend.slice(pend.length-exceso):[]};
+}
+const sinPlaza=c=>plazasDe(c.alumno_id).sinCubrir.some(x=>x.id===c.id);
+function avisoPlazas(a){
+  const p=plazasDe(a.id); if(!p.sinCubrir.length) return '';
+  const n=p.sinCubrir.length, f=p.sinCubrir.map(c=>fmtD(c.fecha));
+  const lista=f.length>8?f.slice(0,8).join(', ')+'…':f.join(', ');
+  return `<div class="aviso-bono"><b>${n} clase${n>1?'s':''} reservada${n>1?'s':''} sin plaza de abono</b> (${lista}). `
+    +`Plazas: compradas ${p.comprado} · usadas ${p.usadas} · reservadas ${p.reservadas}${p.prepag?` · sueltas ya pagadas ${p.prepag}`:''} · libres ${p.libres}. `
+    +`Si son clases sueltas pagadas aparte, registra su pago; si ha pagado otro abono, créalo.</div>`;
+}
 const pendientesDe=id=>D.clases.filter(c=>c.alumno_id===id && sinApuntar(c));
 function renderSidebar(){
   const ni=document.getElementById('nav-inactivos'), nInact=D.alumnos.filter(a=>!a.activo).length;
@@ -677,7 +727,7 @@ function renderSidebar(){
   const el=document.getElementById('studentList');
   el.innerHTML=D.alumnos.filter(a=>a.activo).map(a=>{
     const sb=saldoBono(a.id), d=deudaAlumno(a.id), np=pendientesDe(a.id).length;
-    const nb=abonoSinBonoDe(a.id).length+cobroSinBonoDe(a.id).length;
+    const nb=abonoSinBonoDe(a.id).length+cobroSinBonoDe(a.id).length+plazasDe(a.id).sinCubrir.length;
     const luz=(np?`<span class="luz" title="${np} clase${np>1?'s':''} sin apuntar"></span>`:'')
       +(nb?`<span class="luz roja" title="${nb} aviso${nb>1?'s':''} de bono: míralo en la ficha"></span>`:'');
     const saldoHtml = sb.total > 0
@@ -725,7 +775,7 @@ function renderAlumno(){
       ${bonoLinea(a)}
     </div>
   </div>
-  ${avisoCobroSinBono(a)}${avisoBono(a)}
+  ${avisoCobroSinBono(a)}${avisoPlazas(a)}${avisoBono(a)}
   <div class="stats">
     ${sb.total > 0 ? `<div><div class="lb" style="color:var(--terra-dark)">Bono</div><div class="vl" style="color:var(--terra-dark)">${sb.restantes}/${sb.total}</div></div>` : ''}
     <div><div class="lb">Impartidas</div><div class="vl">${st.impartidas}</div></div>
@@ -765,7 +815,7 @@ function claseRow(c){
   return`<div class="clase${pend?' pend':''}">
     <div class="when"><div class="d">${fmtD(c.fecha)}</div><div class="h">${hhmm(c.hora)}</div></div>
     <div class="body">
-      <div class="tema">${c.tema||'<span style="color:var(--muted)">—</span>'}${pend?' <span class="sinap">sin apuntar</span>':''}${abonoSinBono(c)?' <span class="sinap rojo">de bono, sin bono</span>':''}</div>
+      <div class="tema">${c.tema||'<span style="color:var(--muted)">—</span>'}${pend?' <span class="sinap">sin apuntar</span>':''}${abonoSinBono(c)?' <span class="sinap rojo">de bono, sin bono</span>':''}${sinPlaza(c)?' <span class="sinap rojo">sin plaza de abono</span>':''}</div>
       ${c.proxima_clase?`<div class="prox"><b>Próxima:</b> ${c.proxima_clase}</div>`:''}
       ${htmlPrevistos(c.id)}
       ${bloqueMateriales(c.id)}
@@ -1384,7 +1434,9 @@ function bonoUso(b){
 function semBono(a){
   const bs=bonosDe(a.id), c=conciliarBonos();
   let cl='', tx='Sin datos de Stripe para cotejar';
-  if(c){
+  const pl=plazasDe(a.id);
+  if(pl.sinCubrir.length){cl='rojo';tx=pl.sinCubrir.length+(pl.sinCubrir.length>1?' clases reservadas sin plaza':' clase reservada sin plaza')+' de abono'}
+  else if(c){
     const est=bs.map(b=>c.estadoBono(b)).filter(Boolean);
     const sinBono=cobroSinBonoDe(a.id).length, raros=est.filter(e=>e.t!=='ok').length, ok=est.filter(e=>e.t==='ok').length;
     if(sinBono){cl='rojo';tx='Stripe cobró un bono y no hay bono creado'}
@@ -1401,7 +1453,7 @@ function bonoLinea(a){
   const link=semBono(a);
   if(cur){
     const u=bonoUso(cur);
-    return `<div class="bonoline">Bono en curso · comprado el <span class="mono">${fmtDY(cur.fecha_compra)}</span> · <span class="mono">${eur(cur.precio)} €</span> · <span class="mono">${u.usadas} de ${cur.clases_totales}</span> usadas${enCurso>1?` · ${enCurso-1} más en cola`:''}${(()=>{const r=saldoBono(a.id).restantes;return r===1?' · <b style="color:#9a5f12">queda 1 clase: renovar pronto</b>':''})()} ${link}</div>`;
+    return `<div class="bonoline">Bono en curso · comprado el <span class="mono">${fmtDY(cur.fecha_compra)}</span> · <span class="mono">${eur(cur.precio)} €</span> · <span class="mono">${u.usadas} de ${cur.clases_totales}</span> usadas${enCurso>1?` · ${enCurso-1} más en cola`:''}${(()=>{const l=plazasDe(a.id).libres;return l===undefined?'':' · plazas libres <b'+(l<0?' style="color:#a63a25"':'')+'>'+l+'</b>'})()}${(()=>{const r=saldoBono(a.id).restantes;return r===1?' · <b style="color:#9a5f12">queda 1 clase: renovar pronto</b>':''})()} ${link}</div>`;
   }
   return `<div class="bonoline">Sin bono en curso · el último se compró el <span class="mono">${fmtDY(bs[0].fecha_compra)}</span> ${link}</div>`;
 }
@@ -1732,7 +1784,7 @@ document.addEventListener('click',function(e){
 const GCAL_CLIENT_ID = "883575362854-fof5lbepo5dpqgvjtlhdpaaqm7o5hldm.apps.googleusercontent.com";
 const GCAL_CALS = ["nazar.dezign@gmail.com","567b36c57190fb1d65f45730a88878a9789eb681a85ae6e1a3857091d888cccd@group.calendar.google.com"];
 const GCAL_MAIN = GCAL_CALS[0];
-const GCAL_DAYS = 28;
+const GCAL_DAYS = 60;   // ventana hacia delante (antes 28: las reservas lejanas no aparecían hasta estar cerca)
 const MI_EMAIL = "nazar.dezign@gmail.com";
 
 let _tokClient=null, _tok=null, _tokRes=null, _tokRej=null;
@@ -1762,12 +1814,20 @@ function getToken(interactive){
   });
 }
 async function gcalEvents(calId, timeMin, timeMax){
-  const qs = new URLSearchParams({ timeMin, timeMax, singleEvents:'true', orderBy:'startTime', maxResults:'250' });
-  const r = await fetch('https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(calId)+'/events?'+qs,
-                        { headers:{ Authorization:'Bearer '+_tok } });
-  if(!r.ok){ const t=await r.text(); throw new Error('Calendar API '+r.status+': '+t.slice(0,140)); }
-  const j = await r.json();
-  return j.items||[];
+  /* Sigue las páginas de Google. Si hubiera demasiadas, falla (no se calcula nada) en vez de leer solo una parte. */
+  let items=[], token=null, paginas=0;
+  do{
+    const qs = new URLSearchParams({ timeMin, timeMax, singleEvents:'true', orderBy:'startTime', maxResults:'250' });
+    if(token) qs.set('pageToken', token);
+    const r = await fetch('https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(calId)+'/events?'+qs,
+                          { headers:{ Authorization:'Bearer '+_tok } });
+    if(!r.ok){ const t=await r.text(); throw new Error('Calendar API '+r.status+': '+t.slice(0,140)); }
+    const j = await r.json();
+    items = items.concat(j.items||[]);
+    token = j.nextPageToken||null; paginas++;
+  }while(token && paginas<10);
+  if(token) throw new Error('Demasiados eventos en el calendario: no se sincroniza para no leer solo una parte');
+  return items;
 }
 async function emailMap(){
   const { data, error } = await sb.from('alumno_emails').select('alumno_id,email');
@@ -1776,8 +1836,12 @@ async function emailMap(){
   return m;
 }
 function detectModo(ev, calId){
-  if(calId===GCAL_MAIN) return 'manual_gcal';
   const d = (ev.description||'') + ' ' + (ev.summary||'');
+  /* Calendly escribe sus reservas en el calendario principal desde nov 2026, así que el calendario ya no dice
+     el origen. Una reserva de Calendly se reconoce por los enlaces de su descripción (events / cancellations /
+     reschedulings); lo creado a mano en el principal no los lleva y sigue siendo manual. */
+  const deCalendly = calId!==GCAL_MAIN || /calendly\.com\/(events|cancellations|reschedulings)\//i.test(d);
+  if(!deCalendly) return 'manual_gcal';
   // Verificado con los cobros de Stripe (29/09/2026):
   //  "Абонемент · занятие 60 минут"            -> abono (sin cobro en Calendly)
   //  "Индивидуальный урок испанского" (público) -> suelta 35 €
